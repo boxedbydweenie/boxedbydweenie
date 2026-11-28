@@ -68,9 +68,9 @@ const OPEN =
   /^\/app(\/signin|\/shop(\/.*)?|\/bag|\/checkout|\/order\/.*|\/occasion\/.*|\/add\/.*)?$/;
 /** Screens laid out as one centred column on laptops. */
 const NARROW =
-  /^\/app\/(people|send|vouchers|account|welcome|signin|bag|checkout|orders|order|invite|occasion|add|share)/;
+  /^\/app\/(people|send|vouchers|account|welcome|signin|bag|checkout|orders|order|invite|occasion|add|share|greet)/;
 /** Focused, full-screen steps: no tab bar. */
-const FOCUSED = /^\/app\/(signin|welcome|send|checkout|add)/;
+const FOCUSED = /^\/app\/(signin|welcome|send|checkout|add|greet)/;
 
 function AppLayout() {
   const path = useLocation({ select: (l) => l.pathname.replace(/\/$/, "") || "/" });

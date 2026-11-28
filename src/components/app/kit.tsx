@@ -24,7 +24,7 @@ export const C = {
 } as const;
 
 /** One solid, very light gold for the whole app: no fades between sections. */
-export const PAGE_BG = "#FBF7EC";
+export const PAGE_BG = "#FFFFFF";
 
 /** Reminder lead time used as the default when adding someone new (days). */
 export const defaultLeadStore = createStore<number>("bbd-default-lead", 14);
