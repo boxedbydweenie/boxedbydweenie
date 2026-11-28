@@ -77,7 +77,7 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
 .a-shell{display:flex;min-height:100dvh}
 .a-side{display:none}
 .a-main{flex:1;min-width:0;display:flex;flex-direction:column}
-.a-main.a-tabs-on{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.a-main.a-tabs-on{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 .a-screen{flex:1;display:flex;flex-direction:column;animation:a-in .22s ease both}
 @keyframes a-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .a-tabbar{position:fixed;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;background:${C.plum};border:1px solid rgba(231,185,59,.38);border-radius:30px;display:flex;align-items:stretch;padding:0 6px;height:78px;box-sizing:border-box;box-shadow:0 22px 44px -12px rgba(41,40,40,.55),0 4px 12px rgba(41,40,40,.18),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -98,7 +98,7 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
 .bbd-app .a-hero-disc svg{width:30px!important;height:30px!important;stroke:${C.nero}}
 .bbd-app .a-tab-hero[aria-current=page] .a-hero-disc{transform:translateY(-2px);box-shadow:0 0 0 5px ${C.plum},0 0 0 9px rgba(231,185,59,.32),0 16px 26px -8px rgba(0,0,0,.6)}
 .a-badge{position:absolute;top:6px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:${C.coral};color:${C.nero};font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;border:2px solid ${C.plum}}
-.a-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:rgba(244,239,229,.94);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent}
+.a-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent}
 .a-col{width:100%;max-width:600px;margin:0 auto;box-sizing:border-box}
 .a-wide{width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box}
 .a-grid-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}

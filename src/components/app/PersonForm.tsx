@@ -548,7 +548,10 @@ export function PersonForm({
         )}
       </Section>
 
-      <Section title={`What ${name.trim() ? first : "they"} love${name.trim() ? "s" : ""}`}>
+      <Section
+        title={`What ${name.trim() ? first : "they"} love${name.trim() ? "s" : ""}`}
+        hint="Optional. Things they enjoy, like tea, lace or gold. We use these to suggest gifts."
+      >
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           {likes.map((l) => (
             <button
@@ -815,7 +818,7 @@ function OccasionEditor({
         )}
       </Section>
 
-      <Section title="Remind me">
+      <Section title="Remind me" hint="We email you on each of these days, so there's time to order and deliver.">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {LEAD_CHOICES.map(([d, l]) => (
             <button
@@ -924,10 +927,13 @@ function StepDots({ step }: { step: 1 | 2 }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 10 }}>
-      <div className="a-eye">{title}</div>
+      <div>
+        <div className="a-eye">{title}</div>
+        {hint && <p style={{ margin: "4px 0 0", fontSize: 12, color: C.muted, lineHeight: 1.45 }}>{hint}</p>}
+      </div>
       {children}
     </div>
   );

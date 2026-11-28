@@ -3,7 +3,6 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useCart, useUser } from "@/hooks/use-shop";
 import { cartCount } from "@/services/cart";
 import { PullToRefresh } from "@/components/app/PullToRefresh";
-import { InstallBanner } from "@/components/app/kit";
 import {
   AppStyles,
   C,
@@ -35,7 +34,7 @@ export const Route = createFileRoute("/app")({
           "Every date that matters, remembered. Birthdays, anniversaries and festive gifts, with reminders in good time.",
       },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#F4EFE5" },
+      { name: "theme-color", content: "#FFFFFF" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
@@ -130,7 +129,6 @@ function AppLayout() {
       </div>
       {showChrome && <TabBar path={path} bag={bag} />}
       {showChrome && <PullToRefresh onRefreshed={onRefreshed} />}
-      {showChrome && path === "/app" && user && <InstallBanner />}
     </div>
   );
 }
