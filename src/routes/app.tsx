@@ -14,6 +14,7 @@ import {
   IconHome,
   IconPeople,
   IconShop,
+  IconUser,
   VIEWPORT_SCRIPT,
   useEntered,
   viewportFor,
@@ -137,12 +138,13 @@ function AppLayout() {
 const isOn = (path: string, to: string) =>
   to === "/app" ? path === "/app" : path === to || path.startsWith(`${to}/`);
 
+/** Bottom menu, in order. Calendar is the centre of the app, so it sits raised in the middle. */
 const TABS = [
-  { to: "/app", label: "Home", Icon: IconHome },
-  { to: "/app/calendar", label: "Calendar", Icon: IconCalendar },
-  { to: "/app/shop", label: "Shop", Icon: IconShop },
-  { to: "/app/vouchers", label: "Vouchers", Icon: IconGift },
-  { to: "/app/people", label: "People", Icon: IconPeople },
+  { to: "/app", label: "Home", Icon: IconHome, hero: false },
+  { to: "/app/people", label: "People", Icon: IconPeople, hero: false },
+  { to: "/app/calendar", label: "Calendar", Icon: IconCalendar, hero: true },
+  { to: "/app/shop", label: "Shop", Icon: IconShop, hero: false },
+  { to: "/app/account", label: "Account", Icon: IconUser, hero: false },
 ] as const;
 
 function TabBar({ path, bag }: { path: string; bag: number }) {
@@ -160,7 +162,13 @@ function TabBar({ path, bag }: { path: string; bag: number }) {
             activeOptions={{ exact: t.to === "/app", includeSearch: false }}
             aria-current={on ? "page" : undefined}
           >
-            <t.Icon style={{ width: 24, height: 24 }} />
+            {t.hero ? (
+              <span className="a-hero-disc">
+                <t.Icon />
+              </span>
+            ) : (
+              <t.Icon style={{ width: 24, height: 24 }} />
+            )}
             {t.label}
             {t.to === "/app/shop" && bag > 0 && (
               <span className="a-badge" aria-label={`${bag} in your bag`}>
@@ -192,7 +200,8 @@ function Sidebar({
     .map((w) => w[0]?.toUpperCase())
     .join("");
   const nav = [
-    ...TABS,
+    ...TABS.filter((t) => t.to !== "/app/account"),
+    { to: "/app/vouchers", label: "Vouchers", Icon: IconGift },
     { to: "/app/orders", label: "Orders", Icon: IconBox },
     { to: "/app/bag", label: "Bag", Icon: IconBag },
     { to: "/app/invite", label: "Invite friends", Icon: IconPeople },

@@ -23,6 +23,9 @@ export const C = {
   plum: "#39243F",
 } as const;
 
+/** One solid, very light gold for the whole app: no fades between sections. */
+export const PAGE_BG = "#FBF7EC";
+
 /** Reminder lead time used as the default when adding someone new (days). */
 export const defaultLeadStore = createStore<number>("bbd-default-lead", 14);
 
@@ -30,8 +33,8 @@ export const defaultLeadStore = createStore<number>("bbd-default-lead", 14);
 export const PERSON_ORDER_LEAD_DAYS = 4;
 
 export const APP_CSS = `
-html:has(.bbd-app),body:has(.bbd-app){background:${C.ivory};overscroll-behavior-y:none}
-.bbd-app{font-family:'Parkinsans','Segoe UI',system-ui,sans-serif;color:${C.nero};background:${C.ivory};min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-y:none}
+.bbd-app{font-family:'Parkinsans','Segoe UI',system-ui,sans-serif;color:${C.nero};background:${PAGE_BG};min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 .bbd-app a{color:inherit;text-decoration:none}
 .bbd-app a:focus-visible,.bbd-app button:focus-visible,.bbd-app [tabindex]:focus-visible{outline:2px solid ${C.nero};outline-offset:3px}
 .bbd-app input:not(.a-big),.bbd-app textarea:not(.a-big),.bbd-app select{font-size:16px!important}
@@ -86,6 +89,12 @@ html:has(.bbd-app),body:has(.bbd-app){background:${C.ivory};overscroll-behavior-
 .a-tab[aria-current=page]::before{opacity:1;transform:none}
 .a-tab::after{content:"";position:absolute;bottom:7px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:${C.gold};opacity:0;transition:opacity .2s ease}
 .a-tab[aria-current=page]::after{opacity:1}
+.bbd-app .a-tab-hero{justify-content:flex-end;padding-bottom:9px;color:rgba(244,239,229,.86)}
+.bbd-app .a-tab-hero::before,.bbd-app .a-tab-hero::after{display:none}
+.bbd-app .a-tab-hero[aria-current=page]{color:${C.gold};font-weight:700}
+.a-hero-disc{width:64px;height:64px;border-radius:50%;background:${C.gold};display:flex;align-items:center;justify-content:center;margin-top:-34px;box-shadow:0 0 0 5px ${C.plum},0 16px 26px -8px rgba(0,0,0,.6);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.bbd-app .a-hero-disc svg{width:30px!important;height:30px!important;stroke:${C.nero}}
+.bbd-app .a-tab-hero[aria-current=page] .a-hero-disc{transform:translateY(-2px);box-shadow:0 0 0 5px ${C.plum},0 0 0 9px rgba(231,185,59,.32),0 16px 26px -8px rgba(0,0,0,.6)}
 .a-badge{position:absolute;top:6px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:${C.coral};color:${C.nero};font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;border:2px solid ${C.plum}}
 .a-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:rgba(244,239,229,.94);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent}
 .a-col{width:100%;max-width:600px;margin:0 auto;box-sizing:border-box}
@@ -171,6 +180,12 @@ export const IconBell = (p: IconProps) => (
 export const IconBack = (p: IconProps) => (
   <Svg {...p}>
     <path d="m15 5-7 7 7 7" />
+  </Svg>
+);
+export const IconUser = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="8.5" r="3.6" />
+    <path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4" />
   </Svg>
 );
 export const IconBag = (p: IconProps) => (
