@@ -21,7 +21,7 @@ async function callFunction<T>(fn: string, body: Record<string, unknown>): Promi
     throw new ApiError("We could not reach our servers. Check your connection and try again.");
   }
   const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
-  if (!res.ok) throw new ApiError(data.error ?? "Something went wrong. Please try again.");
+  if (!res.ok) throw new ApiError(data.error ?? "Something didn't go through. Check your connection, then try again.");
   return data;
 }
 

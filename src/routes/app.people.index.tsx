@@ -179,9 +179,7 @@ function AppPeople() {
                     style={{
                       display: "block",
                       fontSize: 15,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
+                      overflowWrap: "anywhere",
                     }}
                   >
                     {p.name}

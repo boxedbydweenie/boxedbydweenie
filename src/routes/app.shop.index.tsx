@@ -194,10 +194,7 @@ function AppShop() {
         {all === null ? (
           <div className="a-grid-products" style={{ marginTop: 18 }} aria-busy="true">
             {Array.from({ length: 6 }, (_, i) => (
-              <div
-                key={i}
-                style={{ aspectRatio: "4/5", borderRadius: 22, background: C.line, opacity: 0.5 }}
-              />
+              <div key={i} className="a-skel" style={{ aspectRatio: "4/5", borderRadius: 22 }} />
             ))}
           </div>
         ) : list.length === 0 ? (

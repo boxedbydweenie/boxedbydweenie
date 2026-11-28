@@ -379,6 +379,9 @@ export function PersonForm({
             autoComplete="off"
             style={input}
           />
+          <p style={{ fontSize: 12, color: C.muted, margin: "6px 0 0" }}>
+            How you&rsquo;d say their name, like Mama or Tunde.
+          </p>
         </div>
       </div>
 

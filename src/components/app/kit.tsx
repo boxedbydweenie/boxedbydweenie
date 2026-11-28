@@ -67,6 +67,8 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
 .bbd-row:first-child{border-top-width:0!important}
 .a-hscroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px}
 .a-hscroll::-webkit-scrollbar{display:none}
+.a-skel{background:linear-gradient(90deg,#EFE6D2 25%,#FBF7EC 50%,#EFE6D2 75%);background-size:200% 100%;animation:a-shimmer 1.3s ease-in-out infinite}
+@keyframes a-shimmer{to{background-position:-200% 0}}
 .a-hscroll>*{scroll-snap-align:start}
 @keyframes bbd-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .a-sway{animation:bbd-sway 5s ease-in-out infinite;transform-origin:50% 40%}
@@ -116,7 +118,7 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
   .a-bleed{margin:24px 0 0;border-radius:24px;padding:28px 30px}
   .a-topbar{padding-left:40px;padding-right:40px}
 }
-@media (prefers-reduced-motion:reduce){.a-sway,.a-screen{animation:none}.a-abtn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.a-sway,.a-screen,.a-skel{animation:none}.a-abtn:active{transform:none}}
 `;
 
 /** Phones and small tablets: show the app at 75% scale, like a native app. Laptops stay at 100%. */
