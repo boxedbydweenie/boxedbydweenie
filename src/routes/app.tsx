@@ -3,6 +3,7 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useCart, useUser } from "@/hooks/use-shop";
 import { cartCount } from "@/services/cart";
 import { PullToRefresh } from "@/components/app/PullToRefresh";
+import { InstallBanner } from "@/components/app/kit";
 import {
   AppStyles,
   C,
@@ -128,6 +129,7 @@ function AppLayout() {
       </div>
       {showChrome && <TabBar path={path} bag={bag} />}
       {showChrome && <PullToRefresh onRefreshed={onRefreshed} />}
+      {showChrome && path === "/app" && user && <InstallBanner />}
     </div>
   );
 }

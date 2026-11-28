@@ -44,12 +44,18 @@ export function startAccountSync() {
     timers.set(
       key,
       setTimeout(() => {
-        void sb.from("user_data").upsert({
-          user_id: owner,
-          key,
-          value: store.get(),
-          updated_at: new Date().toISOString(),
-        });
+        // Supabase queries only run once awaited (or .then is called), so this must not be fire-and-forget.
+        void sb
+          .from("user_data")
+          .upsert({
+            user_id: owner,
+            key,
+            value: store.get(),
+            updated_at: new Date().toISOString(),
+          })
+          .then(({ error }) => {
+            if (error) console.warn("Could not save", key, error.message);
+          });
       }, 600),
     );
   };

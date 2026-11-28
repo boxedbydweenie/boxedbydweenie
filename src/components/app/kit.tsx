@@ -991,3 +991,117 @@ export function NativeDate({
     </label>
   );
 }
+
+/**
+ * Floating "Add to your home screen" card on Home, above the menu. One tap installs on Android;
+ * on iPhone it shows the Safari steps. Hidden once installed, and for two weeks after "Not now".
+ */
+const INSTALL_DISMISS_KEY = "bbd-install-dismissed";
+export function InstallBanner() {
+  const platform = usePlatform();
+  const [can, setCan] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(true);
+  useEffect(() => {
+    let dismissed = 0;
+    try {
+      dismissed = Number(localStorage.getItem(INSTALL_DISMISS_KEY) ?? 0);
+    } catch {
+      /* private mode */
+    }
+    setHidden(Date.now() - dismissed < 14 * 864e5);
+    setCan(canInstall());
+    const t = setInterval(() => setCan(canInstall()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (hidden || platform === "installed" || platform === "desktop") return null;
+  const dismiss = () => {
+    try {
+      localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now()));
+    } catch {
+      /* private mode */
+    }
+    setHidden(true);
+  };
+  const steps =
+    platform === "ios"
+      ? ["Tap Share at the bottom of Safari", "Tap “Add to Home Screen”", "Tap “Add”"]
+      : ["Tap the menu (⋮) at the top of Chrome", "Tap “Install app” or “Add to Home screen”"];
+  return (
+    <div
+      role="region"
+      aria-label="Install the Gift Calendar"
+      style={{
+        position: "fixed",
+        left: 14,
+        right: 14,
+        bottom: "calc(102px + env(safe-area-inset-bottom,0px))",
+        zIndex: 55,
+        background: "#FFFFFF",
+        border: `1.5px solid ${C.gold}`,
+        borderRadius: 22,
+        padding: "14px 14px 14px 16px",
+        boxShadow: "0 18px 36px -14px rgba(41,40,40,.45)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 10,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <img
+          src="/app/icon-192.png"
+          alt=""
+          style={{ width: 44, height: 44, borderRadius: 12, flexShrink: 0 }}
+        />
+        <div style={{ flex: 1, minWidth: 0, lineHeight: 1.35 }}>
+          <strong style={{ fontSize: 15, display: "block" }}>Put it on your home screen</strong>
+          <span style={{ fontSize: 13, color: C.muted }}>Opens like an app, one tap away.</span>
+        </div>
+        {can ? (
+          <button
+            type="button"
+            className="a-abtn a-ink"
+            style={{ minHeight: 40, padding: "0 16px", flexShrink: 0 }}
+            onClick={() => void promptInstall().then(() => setCan(false))}
+          >
+            Install
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="a-abtn a-ink"
+            style={{ minHeight: 40, padding: "0 16px", flexShrink: 0 }}
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? "Close" : "How?"}
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label="Not now"
+          onClick={dismiss}
+          style={{
+            border: 0,
+            background: "none",
+            color: C.muted,
+            fontSize: 22,
+            width: 32,
+            height: 40,
+            cursor: "pointer",
+            flexShrink: 0,
+          }}
+        >
+          ×
+        </button>
+      </div>
+      {open && !can && (
+        <ol style={{ margin: 0, paddingLeft: 22, fontSize: 14, lineHeight: 1.6 }}>
+          {steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}

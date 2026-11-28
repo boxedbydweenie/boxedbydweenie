@@ -38,6 +38,34 @@ Deno.serve(async (req) => {
       return Response.json(await sendMail({ to: [b.preview], replyTo: TEAM[0], ...m }));
     }
 
+    // Someone added their dates through a customer's "Add your dates" link: tell the customer once.
+    if (typeof b.shared === "string" && /^[0-9a-f-]{36}$/.test(b.shared)) {
+      const { data: row } = await db.from("shared_dates").update({ notified_at: new Date().toISOString() })
+        .eq("id", b.shared).is("notified_at", null).select("owner,from_name,relationship,dates").maybeSingle();
+      if (!row) return Response.json({ ok: true, skipped: true });
+      const { data: u } = await db.auth.admin.getUserById(row.owner);
+      const email = u?.user?.email;
+      if (!email) return Response.json({ ok: false });
+      const meta = u?.user?.user_metadata ?? {};
+      const who = String(meta.first_name || meta.name || "there").split(" ")[0];
+      const from = String(row.from_name).trim();
+      const first = from.split(/\s+/)[0];
+      const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const list = (Array.isArray(row.dates) ? row.dates : []).map((d: { label?: string; day: number; month: number }) =>
+        `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${esc(d.label || "Special day")}</td><td align="right" style="padding:8px 0;border-bottom:1px solid #eee;font-weight:bold">${d.day} ${MONTHS[(d.month || 1) - 1]}</td></tr>`).join("");
+      const res = await sendMail({
+        to: [email], replyTo: TEAM[0],
+        subject: `${first} added their special days to your Gift Calendar`,
+        html: layout({ preheader: `${from} used your link. Reminders are set.`, heading: `${esc(first)} added their dates`,
+          cta: { label: "See them in your calendar", url: `${SITE_URL}/app/people` },
+          body: p(`Hello ${esc(who)}, <b>${esc(from)}</b>${row.relationship ? ` (${esc(String(row.relationship).toLowerCase())})` : ""} just used your link.`) +
+            `<table width="100%" style="margin:6px 0 14px">${list}</table>` +
+            p("They'll appear in your People list next time you open the app, with a reminder before each date.") }),
+      });
+      if (!res.ok) await db.from("shared_dates").update({ notified_at: null }).eq("id", b.shared);
+      return Response.json(res);
+    }
+
     let cards = 0, reminders = 0;
     const { data: due } = await db.from("gift_cards").select("*").eq("status", "active").is("sent_at", null).not("send_on", "is", null).lte("send_on", today).limit(200);
     for (const c of due ?? []) {
