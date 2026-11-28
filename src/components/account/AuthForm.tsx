@@ -14,7 +14,7 @@ export function AuthForm({ cta = "Continue", intro }: { cta?: string; intro?: st
     try {
       if (mode === "in") await signIn(v("email"), String(f.get("password") ?? ""));
       else await signUp({ name: `${v("name")} ${v("lastName")}`.trim(), firstName: v("name"), lastName: v("lastName"), email: v("email"), phone: v("phone"), password: String(f.get("password") ?? ""), marketing: f.get("marketing") === "on" });
-    } catch (x) { setErr(x instanceof Error ? x.message : "Something went wrong. Please try again."); setBusy(false); }
+    } catch (x) { setErr(x instanceof Error ? x.message : "Something didn't go through. Check your connection, then try again."); setBusy(false); }
   };
   return <div className="mx-auto max-w-md rounded-2xl border border-nero/10 bg-white p-8 shadow-[0_30px_60px_-40px_rgba(41,40,40,.5)]">
     <div className="grid grid-cols-2 rounded-full bg-[#F4EFE5] p-1 text-sm font-semibold">{([["in", "Sign in"], ["up", "Create account"]] as const).map(([m, l]) => <button key={m} type="button" onClick={() => { setMode(m); setErr(""); }} className={cn("min-h-10 rounded-full transition", mode === m ? "bg-nero text-white" : "text-nero/60")}>{l}</button>)}</div>

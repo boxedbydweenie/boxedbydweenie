@@ -394,9 +394,7 @@ function SendGift() {
                       display: "block",
                       fontSize: 12,
                       color: C.muted,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
+                      overflowWrap: "anywhere",
                     }}
                   >
                     {[r.address, r.area, r.state].filter(Boolean).join(", ")}

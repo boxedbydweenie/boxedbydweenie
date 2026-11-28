@@ -258,6 +258,13 @@ function AppSignIn() {
         </p>
       )}
       <div style={{ flex: 1, minHeight: 24 }} />
+      {mode === "up" && (
+        <p style={{ fontSize: 12, color: C.muted, textAlign: "center", margin: "14px 0 0" }}>
+          By creating an account you agree to our{" "}
+          <a href="/terms" style={{ textDecoration: "underline" }}>Terms</a> and{" "}
+          <a href="/privacy" style={{ textDecoration: "underline" }}>Privacy Policy</a>.
+        </p>
+      )}
       <button
         type="submit"
         className="a-abtn a-lg a-ink"

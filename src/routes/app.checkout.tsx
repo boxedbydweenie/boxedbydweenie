@@ -178,7 +178,7 @@ function AppCheckout() {
     } catch (e) {
       setBusy(false);
       setError(
-        e instanceof Error ? e.message : "We could not start your payment. Please try again.",
+        e instanceof Error ? e.message : "Payment didn't start. Check your connection and try again.",
       );
     }
   };
@@ -448,6 +448,10 @@ function AppCheckout() {
         </button>
         <p style={{ fontSize: 12, color: C.muted, textAlign: "center", margin: 0 }}>
           You&rsquo;ll pay on Paystack by card, transfer or USSD, then come straight back here.
+        </p>
+        <p style={{ fontSize: 12, color: C.muted, textAlign: "center", margin: 0 }}>
+          By paying you agree to our <a href="/terms" style={{ textDecoration: "underline" }}>Terms</a> and{" "}
+          <a href="/privacy" style={{ textDecoration: "underline" }}>Privacy Policy</a>.
         </p>
       </div>
     </>
