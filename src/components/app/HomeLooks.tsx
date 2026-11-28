@@ -158,11 +158,17 @@ export function LookCountdown({ name, items, people }: LookProps) {
           borderBottom: `1px solid ${C.line}`,
         }}
       >
-        <img
-          src="/brand/logo-primary.svg"
-          alt="Boxed by Dweenie"
-          style={{ height: 38, width: "auto" }}
-        />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 12, color: C.muted }}>
+            {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+          </div>
+          <p style={{ margin: "2px 0 0", fontSize: 16, color: C.nero, whiteSpace: "nowrap" }}>
+            {greeting()},{" "}
+            <span className="a-name" style={{ color: C.goldText, fontSize: 22, verticalAlign: "-2px" }}>
+              {first(name)}
+            </span>
+          </p>
+        </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button
             type="button"
@@ -246,12 +252,6 @@ export function LookCountdown({ name, items, people }: LookProps) {
         </div>
       </div>
 
-      <p style={{ margin: "18px 0 0", fontSize: 15, color: C.muted, textAlign: "center" }}>
-        {greeting()},{" "}
-        <span className="a-name" style={{ color: C.goldText, fontSize: 26, verticalAlign: "-2px" }}>
-          {first(name)}
-        </span>
-      </p>
 
       {hero ? (
         <section style={{ textAlign: "center" }}>
@@ -317,6 +317,15 @@ export function LookCountdown({ name, items, people }: LookProps) {
           <div style={{ display: "flex", gap: 10, marginTop: 22 }}>
             <GiftButtons i={hero} />
           </div>
+          {hero.personId && (
+            <Link
+              to="/app/greet/$personId"
+              params={{ personId: hero.personId }}
+              style={{ display: "inline-block", marginTop: 14, fontSize: 14, fontWeight: 600, color: C.plum, textDecoration: "underline" }}
+            >
+              Send a message, or no gift
+            </Link>
+          )}
         </section>
       ) : (
         <EmptyNote />
