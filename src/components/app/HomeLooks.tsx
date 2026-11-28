@@ -1,12 +1,23 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { OCCASIONS } from "@/data/occasions";
-import { todayIso } from "@/services/calendar";
+import { PRODUCTS } from "@/data/products";
+import { giftIdeas, todayIso } from "@/services/calendar";
+import { createStore } from "@/lib/store";
+import { formatNaira } from "@/lib/format";
 import type { Person } from "@/types/calendar";
+import type { ShopProduct } from "@/types/shop";
 import {
   C,
+  IconBell,
+  IconCheck,
   IconPlus,
+  InstallHelp,
+  PAGE_BG,
   Ring,
+  canInstall,
+  promptInstall,
+  usePlatform,
   greeting,
   celebrationLine,
   longDate,
@@ -15,6 +26,7 @@ import {
   whenText,
   type UpcomingItem,
 } from "@/components/app/kit";
+import { NoticePanel, syncNotices, useUnreadCount } from "@/components/app/Notifications";
 
 /**
  * Two alternative Home designs, for choosing between.
@@ -119,14 +131,19 @@ export function LookCountdown({ name, items, people }: LookProps) {
     .map((p) => ({ p, next: items.find((i) => i.personId === p.id) }))
     .sort((a, b) => (a.next?.date ?? "9999").localeCompare(b.next?.date ?? "9999"))
     .slice(0, 8);
+  const heroPerson = hero?.personId ? people.find((p) => p.id === hero.personId) : undefined;
+  const general = PRODUCTS.filter((x) => x.inStock && x.category !== "gift-cards");
+  const personal = heroPerson ? giftIdeas(heroPerson, 12) : [];
+  const ideas = [...personal, ...general.filter((x) => !personal.includes(x))].slice(0, 12);
+  const [noticesOpen, setNoticesOpen] = useState(false);
+  const unread = useUnreadCount();
+  const itemsSig = items.map((i) => `${i.key}:${i.days}`).join("|");
+  useEffect(() => {
+    syncNotices(items);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemsSig]);
   return (
-    <div
-      style={{
-        padding: "0 22px 32px",
-        background:
-          "radial-gradient(90% 420px at 50% 250px, rgba(231,185,59,.28) 0%, rgba(231,185,59,0) 70%), radial-gradient(70% 300px at 50% 0%, rgba(57,36,63,.10) 0%, rgba(57,36,63,0) 70%)",
-      }}
-    >
+    <div style={{ padding: "0 22px 32px", background: PAGE_BG, minHeight: "100dvh" }}>
       <div
         style={{
           position: "sticky",
@@ -137,10 +154,8 @@ export function LookCountdown({ name, items, people }: LookProps) {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          background: "rgba(244,239,229,.9)",
-          backdropFilter: "saturate(1.4) blur(12px)",
-          WebkitBackdropFilter: "saturate(1.4) blur(12px)",
-          borderBottom: "1px solid rgba(226,217,200,.7)",
+          background: PAGE_BG,
+          borderBottom: `1px solid ${C.line}`,
         }}
       >
         <img
@@ -149,6 +164,51 @@ export function LookCountdown({ name, items, people }: LookProps) {
           style={{ height: 38, width: "auto" }}
         />
         <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="button"
+            aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}
+            onClick={() => setNoticesOpen(true)}
+            style={{
+              width: 42,
+              height: 42,
+              borderRadius: "50%",
+              background: "#FFFFFF",
+              border: `1.5px solid ${C.line}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: C.plum,
+              position: "relative",
+              cursor: "pointer",
+              padding: 0,
+            }}
+          >
+            <IconBell style={{ width: 20, height: 20 }} />
+            {unread > 0 && (
+              <span
+                style={{
+                  position: "absolute",
+                  top: -3,
+                  right: -3,
+                  minWidth: 18,
+                  height: 18,
+                  borderRadius: 9,
+                  background: C.coral,
+                  color: C.nero,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "0 4px",
+                  boxSizing: "border-box",
+                  border: `2px solid ${PAGE_BG}`,
+                }}
+              >
+                {unread > 9 ? "9+" : unread}
+              </span>
+            )}
+          </button>
           <Link
             to="/app/people/new"
             aria-label="Add a date"
@@ -404,7 +464,263 @@ export function LookCountdown({ name, items, people }: LookProps) {
           </div>
         </section>
       )}
+
+      <GiftCarousel first={heroPerson ? first(heroPerson.name) : ""} ideas={ideas} personId={heroPerson?.id} />
+
+      <ToDoCard />
+
+      <NoticePanel open={noticesOpen} onClose={() => setNoticesOpen(false)} upcoming={items} />
     </div>
+  );
+}
+
+/* ----- Gift ideas: small, zoomed-out cards that scroll sideways ----- */
+function GiftCarousel({
+  first: who,
+  ideas,
+  personId,
+}: {
+  first: string;
+  ideas: ShopProduct[];
+  personId?: string | undefined;
+}) {
+  if (ideas.length === 0) return null;
+  return (
+    <section style={{ marginTop: 40, textAlign: "center" }}>
+      <div className="a-eye">{who ? `Gift ideas for ${who}` : "Gift ideas"}</div>
+      <div
+        style={{
+          display: "flex",
+          gap: 10,
+          overflowX: "auto",
+          scrollSnapType: "x mandatory",
+          scrollPadding: "0 22px",
+          scrollbarWidth: "none",
+          margin: "16px -22px 0",
+          padding: "4px 22px 10px",
+          textAlign: "left",
+        }}
+      >
+        {ideas.map((p) => (
+          <Link
+            key={p.id}
+            to="/app/shop/$slug"
+            params={{ slug: p.slug }}
+            search={personId ? { for: personId } : {}}
+            style={{
+              flex: "0 0 96px",
+              width: 96,
+              scrollSnapAlign: "start",
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+            }}
+          >
+            <div
+              style={{
+                height: 96,
+                borderRadius: 16,
+                background: "#FFFFFF",
+                border: `1px solid ${C.line}`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: 8,
+                boxSizing: "border-box",
+                overflow: "hidden",
+              }}
+            >
+              {p.images[0] && (
+                <img
+                  src={p.images[0]}
+                  alt={p.name}
+                  loading="lazy"
+                  style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }}
+                />
+              )}
+            </div>
+            <span
+              className="a-dsp"
+              style={{
+                fontSize: 13,
+                lineHeight: 1.15,
+                color: C.plum,
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {p.name}
+            </span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: C.muted, fontVariantNumeric: "tabular-nums" }}>
+              {formatNaira(p.price)}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ----- To-do: three small steps to get the most from the app ----- */
+const TODO_DONE = createStore<string[]>("bbd-todo-done", []);
+const markDone = (id: string) => {
+  const cur = TODO_DONE.get();
+  if (!cur.includes(id)) TODO_DONE.set([...cur, id]);
+};
+
+function ToDoCard() {
+  const platform = usePlatform();
+  const done = useSyncExternalStore(TODO_DONE.subscribe, TODO_DONE.get, TODO_DONE.server);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [canNotify, setCanNotify] = useState(false);
+  const [permission, setPermission] = useState<string>("default");
+  useEffect(() => {
+    if (typeof Notification !== "undefined") {
+      setCanNotify(true);
+      setPermission(Notification.permission);
+    }
+  }, []);
+  const installed = platform === "installed";
+  const notifyOn = permission === "granted" || done.includes("notify");
+  const installOn = installed || done.includes("install");
+  const inviteOn = done.includes("invite");
+
+  const askNotify = () => {
+    if (!canNotify) {
+      setHelpOpen((o) => !o);
+      return;
+    }
+    if (permission === "default") {
+      void Notification.requestPermission().then((r) => {
+        setPermission(r);
+        if (r === "granted") markDone("notify");
+      });
+    }
+  };
+  const askInstall = () => {
+    if (canInstall()) void promptInstall();
+    else setHelpOpen((o) => !o);
+  };
+
+  const rows = [
+    {
+      id: "notify",
+      title: "Turn on notifications",
+      sub: notifyOn
+        ? "On. Reminders can reach this phone."
+        : !canNotify
+          ? "Add the app to your home screen first"
+          : permission === "denied"
+            ? "Blocked in your browser settings"
+            : "Get reminders on this phone",
+      on: notifyOn,
+      action: askNotify,
+    },
+    {
+      id: "install",
+      title: "Install the app",
+      sub: installed ? "Installed. One tap from your home screen." : "Opens like an app, one tap away",
+      on: installOn,
+      action: askInstall,
+    },
+  ];
+  const count = [notifyOn, installOn, inviteOn].filter(Boolean).length;
+
+  return (
+    <section
+      style={{
+        marginTop: 36,
+        background: "#FFFFFF",
+        border: `1.5px solid ${C.line}`,
+        borderRadius: 24,
+        padding: "18px 18px 8px",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div className="a-eye">Your to-do</div>
+        <span className="a-pill" style={{ background: C.gold, color: C.nero }}>
+          {count} of 3 done
+        </span>
+      </div>
+      <div style={{ marginTop: 6 }}>
+        {rows.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            onClick={r.action}
+            style={todoRow}
+          >
+            <Tick on={r.on} />
+            <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+              <strong style={{ display: "block", fontSize: 15, color: r.on ? C.muted : C.nero }}>
+                {r.title}
+              </strong>
+              <span style={{ fontSize: 13, color: C.muted }}>{r.sub}</span>
+            </span>
+            <span aria-hidden="true" style={{ color: C.muted, fontSize: 20 }}>›</span>
+          </button>
+        ))}
+        {helpOpen && !installed && (
+          <div style={{ padding: "4px 0 10px" }}>
+            <InstallHelp />
+          </div>
+        )}
+        <Link
+          to="/app/invite"
+          onClick={() => markDone("invite")}
+          style={{ ...todoRow, textDecoration: "none" }}
+        >
+          <Tick on={inviteOn} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ display: "block", fontSize: 15, color: inviteOn ? C.muted : C.nero }}>
+              Invite your friends
+            </strong>
+            <span style={{ fontSize: 13, color: C.muted }}>Share your link so they can remember too</span>
+          </span>
+          <span aria-hidden="true" style={{ color: C.muted, fontSize: 20 }}>›</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+const todoRow: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: 14,
+  width: "100%",
+  padding: "13px 0",
+  borderTop: `1px solid ${C.line}`,
+  borderLeft: 0,
+  borderRight: 0,
+  borderBottom: 0,
+  background: "none",
+  color: C.nero,
+  cursor: "pointer",
+  font: "inherit",
+};
+
+function Tick({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        width: 28,
+        height: 28,
+        borderRadius: "50%",
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: on ? C.gold : "transparent",
+        border: on ? "none" : `1.5px solid ${C.muted}`,
+        color: C.nero,
+      }}
+    >
+      {on && <IconCheck style={{ width: 16, height: 16, strokeWidth: 2.4 }} />}
+    </span>
   );
 }
 
