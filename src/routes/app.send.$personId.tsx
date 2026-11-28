@@ -103,7 +103,10 @@ function SendGift() {
         deliveryDate,
         occasionLabel: title.charAt(0).toUpperCase() + title.slice(1),
       });
-      void navigate({ to: "/checkout" });
+      void navigate({
+        to: "/app/checkout",
+        search: { to: recipientId || undefined, name: person.name },
+      });
     } catch {
       toast.error("We couldn't add that gift. Please try again.");
       setBusy(false);

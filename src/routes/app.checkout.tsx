@@ -2,6 +2,8 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useCart, useRecipients, useUser } from "@/hooks/use-shop";
 import { applyPromo, cartSubtotal, clearCart } from "@/services/cart";
+import { saveRecipient } from "@/services/account";
+import { z } from "zod";
 import { startCheckout } from "@/services/orders";
 import { callAccount } from "@/lib/api";
 import { STATES, deliveryFeeFor } from "@/config/delivery";
@@ -9,6 +11,11 @@ import { formatNaira } from "@/lib/format";
 import { APP_PAY_KEY, C, TopBar, goBack } from "@/components/app/kit";
 
 export const Route = createFileRoute("/app/checkout")({
+  /** From a gift flow: `to` = a saved address to fill in, `name` = who the gift is for. */
+  validateSearch: z.object({
+    to: z.string().optional().catch(undefined),
+    name: z.string().max(120).optional().catch(undefined),
+  }),
   component: AppCheckout,
 });
 
@@ -18,6 +25,8 @@ function AppCheckout() {
   const recipients = useRecipients();
   const navigate = useNavigate();
   const router = useRouter();
+  const search = Route.useSearch();
+  const saved = recipients.find((x) => x.id === search.to);
   const firstDate =
     items
       .map((i) => i.deliveryDate ?? i.giftCard?.sendOn ?? "")
@@ -27,11 +36,11 @@ function AppCheckout() {
 
   const [sendTo, setSendTo] = useState<"someone" | "me">("someone");
   const [r, setR] = useState({
-    name: "",
-    phone: "",
-    address: "",
-    state: "Lagos",
-    area: "",
+    name: saved?.name ?? search.name ?? "",
+    phone: saved?.phone ?? "",
+    address: saved?.address ?? "",
+    state: saved && STATES.includes(saved.state) ? saved.state : "Lagos",
+    area: saved?.area ?? "",
     date: firstDate,
     notes: "",
   });
@@ -130,6 +139,24 @@ function AppCheckout() {
             surprise: false,
           }
         : { ...r, deliveryDate: r.date, surprise: sendTo === "someone" && surprise };
+      // Keep the address for next time, as the gift flow promises.
+      if (!onlyCards && sendTo === "someone") {
+        const known = recipients.some(
+          (x) =>
+            x.name.trim().toLowerCase() === r.name.trim().toLowerCase() &&
+            x.address.trim().toLowerCase() === r.address.trim().toLowerCase(),
+        );
+        if (!known)
+          await Promise.resolve(
+            saveRecipient({
+              name: r.name.trim(),
+              phone: r.phone.trim(),
+              address: r.address.trim(),
+              state: r.state,
+              area: r.area.trim(),
+            }),
+          ).catch(() => undefined);
+      }
       const { authorizationUrl, ref } = await startCheckout({
         items,
         sendTo: onlyCards ? "me" : sendTo,
