@@ -27,6 +27,7 @@ import {
   type UpcomingItem,
 } from "@/components/app/kit";
 import { NoticePanel, syncNotices, useUnreadCount } from "@/components/app/Notifications";
+import { useMoments } from "@/hooks/use-calendar";
 
 /**
  * Two alternative Home designs, for choosing between.
@@ -118,6 +119,43 @@ function GiftButtons({ i, dark }: { i: UpcomingItem; dark?: boolean }) {
   );
 }
 
+/** Counts from 0 up to the target when the screen loads (skipped when reduced motion is on). */
+function useCountUp(target: number, ms = 900) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setV(target);
+      return;
+    }
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      setV(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return v;
+}
+
+/** Group upcoming items: your people, events you follow, and everything else. */
+function groupsOf(items: UpcomingItem[], moments: string[]): [string, UpcomingItem[]][] {
+  const isFollowed = (i: UpcomingItem) =>
+    i.publicHoliday ||
+    !moments.length ||
+    (i.occasionSlug !== undefined && (i.occasionSlug.startsWith("mine-") || moments.includes(i.occasionSlug)));
+  const mine = items.filter((i) => i.kind === "person");
+  const follow = items.filter((i) => i.kind !== "person" && isFollowed(i));
+  const other = items.filter((i) => i.kind !== "person" && !isFollowed(i));
+  return [
+    ["Your people", mine],
+    ["Events you follow", follow],
+    ["Other events", other],
+  ].filter(([, rows]) => (rows as UpcomingItem[]).length > 0) as [string, UpcomingItem[]][];
+}
+
 /** Brand box colours: people in plum, public holidays in forest, other occasions in oxblood. */
 const tone = (i: UpcomingItem) =>
   i.kind === "person" ? C.plum : i.publicHoliday ? C.forest : C.oxblood;
@@ -126,7 +164,9 @@ const AVATAR = [C.plum, C.forest, C.oxblood, C.navy, C.gold];
 /* ================= A. Countdown ================= */
 export function LookCountdown({ name, items, people }: LookProps) {
   const hero = items.find((i) => i.kind === "person") ?? items[0];
-  const after = items.filter((i) => i !== hero).slice(0, 4);
+  const after = items.filter((i) => i !== hero).slice(0, 12);
+  const moments = useMoments();
+  const shownDays = useCountUp(hero?.days ?? 0);
   const peopleRow = people
     .map((p) => ({ p, next: items.find((i) => i.personId === p.id) }))
     .sort((a, b) => (a.next?.date ?? "9999").localeCompare(b.next?.date ?? "9999"))
@@ -216,22 +256,6 @@ export function LookCountdown({ name, items, people }: LookProps) {
             )}
           </button>
           <Link
-            to="/app/people/new"
-            aria-label="Add a date"
-            style={{
-              width: 42,
-              height: 42,
-              borderRadius: "50%",
-              background: C.gold,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: C.nero,
-            }}
-          >
-            <IconPlus style={{ width: 20, height: 20, strokeWidth: 2.2 }} />
-          </Link>
-          <Link
             to="/app/account"
             aria-label="Profile"
             style={{
@@ -282,7 +306,7 @@ export function LookCountdown({ name, items, people }: LookProps) {
                     className="a-dsp"
                     style={{ fontSize: hero.days > 99 ? 72 : 96, lineHeight: 0.9, color: C.gold }}
                   >
-                    {hero.days}
+                    {shownDays}
                   </span>
                 )}
                 <span
@@ -348,7 +372,14 @@ export function LookCountdown({ name, items, people }: LookProps) {
                 background: C.line,
               }}
             />
-            {after.map((i) => (
+            {groupsOf(after, moments).map(([label, rows]) => (
+            <div key={label}>
+              {label && (
+                <div className="a-eye" style={{ margin: "14px 0 2px 0", paddingLeft: 0 }}>
+                  {label}
+                </div>
+              )}
+              {rows.map((i) => (
               <ItemLink
                 key={i.key}
                 i={i}
@@ -401,6 +432,8 @@ export function LookCountdown({ name, items, people }: LookProps) {
                   <span style={{ fontSize: 13, color: C.muted }}>{detailOf(i)}</span>
                 </span>
               </ItemLink>
+              ))}
+            </div>
             ))}
           </div>
           <div style={{ textAlign: "center", marginTop: 8 }}>
