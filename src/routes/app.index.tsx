@@ -90,8 +90,8 @@ const PILLS: [string, string][] = [
 function Ticker() {
   const row = [...FEATURES, ...FEATURES];
   return (
-    <div aria-label="What the Gift Calendar does" style={{ margin: "0 -24px", width: "calc(100% + 48px)", alignSelf: "center" }}>
-      <div className="a-eye" style={{ textAlign: "center", fontSize: 12, letterSpacing: ".22em", color: "rgba(255,255,255,.62)", marginBottom: 12 }}>
+    <div aria-label="What the Gift Calendar does" style={{ width: "100vw", marginLeft: "calc(50% - 50vw)" }}>
+      <div className="a-eye" style={{ textAlign: "center", fontSize: 11, letterSpacing: ".22em", color: "rgba(255,255,255,.62)", marginBottom: 10 }}>
         INSIDE THE CALENDAR
       </div>
       <div style={{ overflow: "hidden" }}>
@@ -99,7 +99,7 @@ function Ticker() {
           {row.map((f, n) => {
             const [bg, fg] = PILLS[n % FEATURES.length % PILLS.length]!;
             return (
-              <span key={n} style={{ background: bg, color: fg, borderRadius: 999, padding: "0 20px", marginRight: 10, minHeight: 46, display: "inline-flex", alignItems: "center", fontSize: 16, fontWeight: 700, whiteSpace: "nowrap", boxShadow: "0 8px 18px -10px rgba(0,0,0,.6)" }}>
+              <span key={n} style={{ background: bg, color: fg, borderRadius: 999, padding: "0 14px", marginRight: 8, minHeight: 34, display: "inline-flex", alignItems: "center", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", boxShadow: "0 6px 12px -8px rgba(0,0,0,.6)" }}>
                 {f}
               </span>
             );
