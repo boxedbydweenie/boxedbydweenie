@@ -84,7 +84,7 @@ function AppPerson() {
   return (
     <div style={{ display: "flex", flexDirection: "column" }}>
       <div
-        className="a-pat-sage"
+        className="a-pat-sage a-fullbleed"
         style={{ padding: "calc(env(safe-area-inset-top,0px) + 28px) 22px 78px" }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
