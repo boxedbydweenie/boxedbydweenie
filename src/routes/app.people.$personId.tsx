@@ -1,6 +1,8 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { usePeople, useScheduledGifts } from "@/hooks/use-calendar";
-import { addDays, daysUntil, giftsFor, nextOccurrence, todayIso } from "@/services/calendar";
+import { addDays, daysUntil, giftsFor, nextOccurrence, removePerson, todayIso } from "@/services/calendar";
 import { getProductById } from "@/services/products";
 import {
   C,
@@ -35,6 +37,8 @@ function AppPerson() {
   const person = usePeople().find((p) => p.id === personId);
   const scheduled = useScheduledGifts();
   const router = useRouter();
+  const navigate = useNavigate();
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const today = todayIso();
 
   if (!person) {
@@ -351,6 +355,39 @@ function AppPerson() {
         <Link to="/app/vouchers" search={{ for: person.id }} className="a-abtn a-lg a-line">
           Send a voucher instead
         </Link>
+        {!confirmRemove ? (
+          <button
+            type="button"
+            onClick={() => setConfirmRemove(true)}
+            style={{ marginTop: 14, border: 0, background: "none", font: "inherit", fontSize: 13.5, color: C.oxblood, textDecoration: "underline", textUnderlineOffset: 3, cursor: "pointer", padding: 10 }}
+          >
+            Remove {first} from my people
+          </button>
+        ) : (
+          <div role="alertdialog" aria-label={`Remove ${first}`} style={{ marginTop: 14, background: "#FFFFFF", border: `1.5px solid ${C.line}`, borderRadius: 18, padding: 16, textAlign: "center" }}>
+            <strong style={{ display: "block", fontSize: 15 }}>Remove {person.name}?</strong>
+            <p style={{ margin: "6px 0 14px", fontSize: 13, color: C.muted, lineHeight: 1.5 }}>
+              Their dates and reminders are deleted from your calendar. Gifts already ordered are not affected.
+            </p>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button type="button" className="a-abtn a-line" style={{ flex: 1 }} onClick={() => setConfirmRemove(false)}>
+                Keep
+              </button>
+              <button
+                type="button"
+                className="a-abtn"
+                style={{ flex: 1, background: C.oxblood, color: "#FFFFFF" }}
+                onClick={async () => {
+                  await removePerson(person.id);
+                  toast.success(`${first} removed`);
+                  void navigate({ to: "/app/people" });
+                }}
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

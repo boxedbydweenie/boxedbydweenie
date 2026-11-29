@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router"
 import { toast } from "sonner";
 import { useUser } from "@/hooks/use-shop";
 import { C, TopBar, defaultInviteMessage, goBack, inviteLink } from "@/components/app/kit";
+import { markTodoDone } from "@/components/app/plans";
 
 export const Route = createFileRoute("/app/invite")({
   component: AppInvite,
@@ -29,6 +30,7 @@ function AppInvite() {
     try {
       await navigator.clipboard.writeText(text);
       toast.success(`${what} copied`);
+      markTodoDone("invite");
     } catch {
       toast("Press and hold the link to copy it.");
     }
@@ -36,6 +38,7 @@ function AppInvite() {
   const share = async () => {
     try {
       await navigator.share({ title: "BBD Gift Calendar", text: message });
+      markTodoDone("invite");
     } catch {
       /* closed the share sheet */
     }
@@ -116,12 +119,13 @@ function AppInvite() {
             href={`https://wa.me/?text=${enc}`}
             target="_blank"
             rel="noreferrer"
+            onClick={() => markTodoDone("invite")}
             className="a-abtn a-lg"
             style={{ background: "#1F8F4E", color: "#FFFFFF" }}
           >
             WhatsApp
           </a>
-          <a href={`sms:?&body=${enc}`} className="a-abtn a-lg a-line">
+          <a href={`sms:?&body=${enc}`} onClick={() => markTodoDone("invite")} className="a-abtn a-lg a-line">
             Messages
           </a>
           <a

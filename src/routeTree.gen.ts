@@ -64,6 +64,7 @@ import { Route as AdminCampaignsIndexRouteImport } from './routes/admin.campaign
 import { Route as AdminCampaignsIdRouteImport } from './routes/admin.campaigns.$id'
 import { Route as AdminSoonSlugRouteImport } from './routes/admin.soon.$slug'
 import { Route as AppAddCodeRouteImport } from './routes/app.add.$code'
+import { Route as AppDayPersonIdRouteImport } from './routes/app.day.$personId'
 import { Route as AppGreetPersonIdRouteImport } from './routes/app.greet.$personId'
 import { Route as AppOccasionSlugRouteImport } from './routes/app.occasion.$slug'
 import { Route as AppOrderIdRouteImport } from './routes/app.order.$id'
@@ -356,6 +357,11 @@ const AppAddCodeRoute = AppAddCodeRouteImport.update({
   path: '/add/$code',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDayPersonIdRoute = AppDayPersonIdRouteImport.update({
+  id: '/day/$personId',
+  path: '/day/$personId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppGreetPersonIdRoute = AppGreetPersonIdRouteImport.update({
   id: '/greet/$personId',
   path: '/greet/$personId',
@@ -492,6 +498,7 @@ export interface FileRoutesByFullPath {
   '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
   '/admin/soon/$slug': typeof AdminSoonSlugRoute
   '/app/add/$code': typeof AppAddCodeRoute
+  '/app/day/$personId': typeof AppDayPersonIdRoute
   '/app/greet/$personId': typeof AppGreetPersonIdRoute
   '/app/occasion/$slug': typeof AppOccasionSlugRoute
   '/app/order/$id': typeof AppOrderIdRoute
@@ -563,6 +570,7 @@ export interface FileRoutesByTo {
   '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
   '/admin/soon/$slug': typeof AdminSoonSlugRoute
   '/app/add/$code': typeof AppAddCodeRoute
+  '/app/day/$personId': typeof AppDayPersonIdRoute
   '/app/greet/$personId': typeof AppGreetPersonIdRoute
   '/app/occasion/$slug': typeof AppOccasionSlugRoute
   '/app/order/$id': typeof AppOrderIdRoute
@@ -637,6 +645,7 @@ export interface FileRoutesById {
   '/admin/campaigns/$id': typeof AdminCampaignsIdRoute
   '/admin/soon/$slug': typeof AdminSoonSlugRoute
   '/app/add/$code': typeof AppAddCodeRoute
+  '/app/day/$personId': typeof AppDayPersonIdRoute
   '/app/greet/$personId': typeof AppGreetPersonIdRoute
   '/app/occasion/$slug': typeof AppOccasionSlugRoute
   '/app/order/$id': typeof AppOrderIdRoute
@@ -712,6 +721,7 @@ export interface FileRouteTypes {
     | '/admin/campaigns/$id'
     | '/admin/soon/$slug'
     | '/app/add/$code'
+    | '/app/day/$personId'
     | '/app/greet/$personId'
     | '/app/occasion/$slug'
     | '/app/order/$id'
@@ -783,6 +793,7 @@ export interface FileRouteTypes {
     | '/admin/campaigns/$id'
     | '/admin/soon/$slug'
     | '/app/add/$code'
+    | '/app/day/$personId'
     | '/app/greet/$personId'
     | '/app/occasion/$slug'
     | '/app/order/$id'
@@ -856,6 +867,7 @@ export interface FileRouteTypes {
     | '/admin/campaigns/$id'
     | '/admin/soon/$slug'
     | '/app/add/$code'
+    | '/app/day/$personId'
     | '/app/greet/$personId'
     | '/app/occasion/$slug'
     | '/app/order/$id'
@@ -1297,6 +1309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAddCodeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/day/$personId': {
+      id: '/app/day/$personId'
+      path: '/day/$personId'
+      fullPath: '/app/day/$personId'
+      preLoaderRoute: typeof AppDayPersonIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/greet/$personId': {
       id: '/app/greet/$personId'
       path: '/greet/$personId'
@@ -1469,6 +1488,7 @@ interface AppRouteChildren {
   AppWelcomeRoute: typeof AppWelcomeRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAddCodeRoute: typeof AppAddCodeRoute
+  AppDayPersonIdRoute: typeof AppDayPersonIdRoute
   AppGreetPersonIdRoute: typeof AppGreetPersonIdRoute
   AppOccasionSlugRoute: typeof AppOccasionSlugRoute
   AppOrderIdRoute: typeof AppOrderIdRoute
@@ -1493,6 +1513,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppWelcomeRoute: AppWelcomeRoute,
   AppIndexRoute: AppIndexRoute,
   AppAddCodeRoute: AppAddCodeRoute,
+  AppDayPersonIdRoute: AppDayPersonIdRoute,
   AppGreetPersonIdRoute: AppGreetPersonIdRoute,
   AppOccasionSlugRoute: AppOccasionSlugRoute,
   AppOrderIdRoute: AppOrderIdRoute,

@@ -3,9 +3,11 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { useCustomMoments, useMoments } from "@/hooks/use-calendar";
 import { OCCASION_ABOUT } from "@/data/occasionAbout";
 import { OCCASIONS } from "@/data/occasions";
-import { daysUntil, getOccasion, momentsStore, todayIso } from "@/services/calendar";
+import { daysUntil, getOccasion, hiddenHolidaysStore, momentsStore, todayIso } from "@/services/calendar";
 import type { OccasionInstance } from "@/types/calendar";
-import { BackButton, C, longDate, shortDate } from "@/components/app/kit";
+import { BackButton, C, ChipRow, avatarColour, chip, longDate, shortDate } from "@/components/app/kit";
+import { DayActions } from "@/components/app/DayActions";
+import { useHiddenHolidays, usePeople } from "@/hooks/use-calendar";
 
 /** "What is this day?": a public holiday or other occasion, explained, with a choice to keep it on the calendar. */
 export const Route = createFileRoute("/app/occasion/$slug")({
@@ -26,6 +28,10 @@ function AppOccasion() {
   const router = useRouter();
   const moments = useMoments();
   const custom = useCustomMoments();
+  const people = usePeople();
+  const hidden = useHiddenHolidays();
+  const [who, setWho] = useState("");
+  const whoFirst = people.find((p) => p.id === who)?.name.split(" ")[0];
   const [inst, setInst] = useState<OccasionInstance | null | undefined>(undefined);
   useEffect(() => {
     void getOccasion(slug).then(setInst);
@@ -54,10 +60,15 @@ function AppOccasion() {
   const info = OCCASION_ABOUT[o.slug];
   const today = todayIso();
   const days = inst.date ? daysUntil(inst.date, today) : null;
-  const following = ph || own || moments.length === 0 || moments.includes(o.slug);
+  const following = own || (ph ? !hidden.includes(o.slug) : moments.length === 0 || moments.includes(o.slug));
   const tone = ph ? C.forest : own ? C.plum : C.oxblood;
 
   const toggle = () => {
+    if (ph) {
+      hiddenHolidaysStore.set(following ? [...hidden, o.slug] : hidden.filter((s) => s !== o.slug));
+      momentsStore.set([...moments]); // nudge screens that read the calendar
+      return;
+    }
     // No choice saved yet means "all of them": start from everything, then change this one.
     const base = moments.length
       ? moments
@@ -68,7 +79,7 @@ function AppOccasion() {
   };
 
   return (
-    <div style={{ padding: "calc(env(safe-area-inset-top,0px) + 20px) 22px 24px" }}>
+    <div style={{ padding: "calc(env(safe-area-inset-top,0px) + 20px) 22px 32px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <BackButton onClick={back} />
         <img
@@ -178,11 +189,7 @@ function AppOccasion() {
         }}
       >
         <div style={{ flex: 1, fontSize: 14, lineHeight: 1.45 }}>
-          {ph ? (
-            <>
-              <strong>Always on your calendar.</strong> Public holidays show for everyone.
-            </>
-          ) : own ? (
+          {own ? (
             <>
               <strong>On your calendar.</strong> Only you can see it.
             </>
@@ -196,7 +203,7 @@ function AppOccasion() {
             </>
           )}
         </div>
-        {!ph && !own && (
+        {!own && (
           <button
             type="button"
             onClick={toggle}
@@ -208,19 +215,45 @@ function AppOccasion() {
         )}
       </div>
 
-      <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
-        <Link
-          to="/app/shop"
-          search={o.shop.occasion ? { occasion: o.shop.occasion } : {}}
-          className="a-abtn a-lg a-ink"
-          style={{ flex: 1 }}
-        >
-          See gift ideas
-        </Link>
-        <Link to="/app/vouchers" className="a-abtn a-lg a-line" style={{ flex: 1 }}>
-          Send a voucher
-        </Link>
-      </div>
+      <Block title={`Send something for ${o.name}`}>
+        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Who is it for?</div>
+        {people.length === 0 ? (
+          <p style={{ ...para, color: C.muted, fontSize: 14 }}>
+            Add someone to your people to send them a message or a card.{" "}
+            <Link to="/app/people/new" style={{ fontWeight: 700, color: C.plum, textDecoration: "underline" }}>
+              Add a person
+            </Link>
+          </p>
+        ) : (
+          <ChipRow label="Who is it for?">
+            {people.map((p) => {
+              const on = who === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setWho(on ? "" : p.id)}
+                  style={{ ...chip(on), paddingLeft: 8, gap: 8, cursor: "pointer" }}
+                >
+                  <span aria-hidden style={{ width: 28, height: 28, borderRadius: "50%", ...avatarColour(p.id), display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, overflow: "hidden" }}>
+                    {p.photo ? <img src={p.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : p.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  {p.name.split(" ")[0]}
+                </button>
+              );
+            })}
+          </ChipRow>
+        )}
+        <div style={{ marginTop: 14 }}>
+          <DayActions
+            personId={who || undefined}
+            first={whoFirst}
+            shopOccasion={o.shop.occasion}
+            day={{ iso: inst.date ?? today, name: o.name }}
+          />
+        </div>
+      </Block>
     </div>
   );
 }

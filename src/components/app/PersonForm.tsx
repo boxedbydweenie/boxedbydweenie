@@ -11,6 +11,7 @@ import { addPerson, nextOccurrence, todayIso, updatePerson } from "@/services/ca
 import type { Person, PersonalDate, PersonalDateType, Relationship } from "@/types/calendar";
 import {
   C,
+  ChipRow,
   LEAD_CHOICES,
   NativeDate,
   chip,
@@ -386,7 +387,7 @@ export function PersonForm({
       </div>
 
       <Section title="They are your">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <ChipRow>
           {RELS.map(([l]) => (
             <button
               key={l}
@@ -398,7 +399,7 @@ export function PersonForm({
               {l}
             </button>
           ))}
-        </div>
+        </ChipRow>
       </Section>
     </>
   );
@@ -548,7 +549,10 @@ export function PersonForm({
         )}
       </Section>
 
-      <Section title={`What ${name.trim() ? first : "they"} love${name.trim() ? "s" : ""}`}>
+      <Section
+        title={`What ${name.trim() ? first : "they"} love${name.trim() ? "s" : ""}`}
+        hint="Optional. Things they enjoy, like tea, lace or gold. We use these to suggest gifts."
+      >
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           {likes.map((l) => (
             <button
@@ -731,7 +735,7 @@ function OccasionEditor({
           })}
         </div>
         {draft.kind === "anniversary" && (
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <ChipRow>
             {SUBS.map(([s, l]) => (
               <button
                 key={s}
@@ -743,7 +747,7 @@ function OccasionEditor({
                 {l}
               </button>
             ))}
-          </div>
+          </ChipRow>
         )}
         {(draft.kind === "other" || (draft.kind === "anniversary" && draft.sub === "else")) && (
           <input
@@ -815,8 +819,8 @@ function OccasionEditor({
         )}
       </Section>
 
-      <Section title="Remind me">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <Section title="Remind me" hint="We email you on each of these days, so there's time to order and deliver.">
+        <ChipRow>
           {LEAD_CHOICES.map(([d, l]) => (
             <button
               key={d}
@@ -878,7 +882,7 @@ function OccasionEditor({
               + Other
             </button>
           )}
-        </div>
+        </ChipRow>
         <div style={{ fontSize: 12, color: C.muted }}>
           {draft.leads.length
             ? `We'll email you ${[...draft.leads]
@@ -924,10 +928,13 @@ function StepDots({ step }: { step: 1 | 2 }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 10 }}>
-      <div className="a-eye">{title}</div>
+      <div>
+        <div className="a-eye">{title}</div>
+        {hint && <p style={{ margin: "4px 0 0", fontSize: 12, color: C.muted, lineHeight: 1.45 }}>{hint}</p>}
+      </div>
       {children}
     </div>
   );
