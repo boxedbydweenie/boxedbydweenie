@@ -210,6 +210,16 @@ function AppSignIn() {
               {show ? "Hide" : "Show"}
             </button>
           </div>
+          {mode === "in" && (
+            <div style={{ textAlign: "right", marginTop: 8 }}>
+              <Link
+                to="/app/reset"
+                style={{ fontSize: 13, fontWeight: 600, color: C.nero, textDecoration: "underline" }}
+              >
+                Forgot password?
+              </Link>
+            </div>
+          )}
           {mode === "up" && pw && (
             <>
               <div style={{ display: "flex", gap: 4, marginTop: 8 }} aria-hidden="true">

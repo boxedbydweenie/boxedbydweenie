@@ -46,6 +46,7 @@ import { Route as AppCalendarRouteImport } from './routes/app.calendar'
 import { Route as AppCheckoutRouteImport } from './routes/app.checkout'
 import { Route as AppInviteRouteImport } from './routes/app.invite'
 import { Route as AppOrdersRouteImport } from './routes/app.orders'
+import { Route as AppResetRouteImport } from './routes/app.reset'
 import { Route as AppShareRouteImport } from './routes/app.share'
 import { Route as AppSigninRouteImport } from './routes/app.signin'
 import { Route as AppVouchersRouteImport } from './routes/app.vouchers'
@@ -267,6 +268,11 @@ const AppOrdersRoute = AppOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => AppRoute,
 } as any)
+const AppResetRoute = AppResetRouteImport.update({
+  id: '/reset',
+  path: '/reset',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppShareRoute = AppShareRouteImport.update({
   id: '/share',
   path: '/share',
@@ -479,6 +485,7 @@ export interface FileRoutesByFullPath {
   '/app/checkout': typeof AppCheckoutRoute
   '/app/invite': typeof AppInviteRoute
   '/app/orders': typeof AppOrdersRoute
+  '/app/reset': typeof AppResetRoute
   '/app/share': typeof AppShareRoute
   '/app/signin': typeof AppSigninRoute
   '/app/vouchers': typeof AppVouchersRoute
@@ -551,6 +558,7 @@ export interface FileRoutesByTo {
   '/app/checkout': typeof AppCheckoutRoute
   '/app/invite': typeof AppInviteRoute
   '/app/orders': typeof AppOrdersRoute
+  '/app/reset': typeof AppResetRoute
   '/app/share': typeof AppShareRoute
   '/app/signin': typeof AppSigninRoute
   '/app/vouchers': typeof AppVouchersRoute
@@ -626,6 +634,7 @@ export interface FileRoutesById {
   '/app/checkout': typeof AppCheckoutRoute
   '/app/invite': typeof AppInviteRoute
   '/app/orders': typeof AppOrdersRoute
+  '/app/reset': typeof AppResetRoute
   '/app/share': typeof AppShareRoute
   '/app/signin': typeof AppSigninRoute
   '/app/vouchers': typeof AppVouchersRoute
@@ -702,6 +711,7 @@ export interface FileRouteTypes {
     | '/app/checkout'
     | '/app/invite'
     | '/app/orders'
+    | '/app/reset'
     | '/app/share'
     | '/app/signin'
     | '/app/vouchers'
@@ -774,6 +784,7 @@ export interface FileRouteTypes {
     | '/app/checkout'
     | '/app/invite'
     | '/app/orders'
+    | '/app/reset'
     | '/app/share'
     | '/app/signin'
     | '/app/vouchers'
@@ -848,6 +859,7 @@ export interface FileRouteTypes {
     | '/app/checkout'
     | '/app/invite'
     | '/app/orders'
+    | '/app/reset'
     | '/app/share'
     | '/app/signin'
     | '/app/vouchers'
@@ -1183,6 +1195,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrdersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/reset': {
+      id: '/app/reset'
+      path: '/reset'
+      fullPath: '/app/reset'
+      preLoaderRoute: typeof AppResetRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/share': {
       id: '/app/share'
       path: '/share'
@@ -1482,6 +1501,7 @@ interface AppRouteChildren {
   AppCheckoutRoute: typeof AppCheckoutRoute
   AppInviteRoute: typeof AppInviteRoute
   AppOrdersRoute: typeof AppOrdersRoute
+  AppResetRoute: typeof AppResetRoute
   AppShareRoute: typeof AppShareRoute
   AppSigninRoute: typeof AppSigninRoute
   AppVouchersRoute: typeof AppVouchersRoute
@@ -1507,6 +1527,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCheckoutRoute: AppCheckoutRoute,
   AppInviteRoute: AppInviteRoute,
   AppOrdersRoute: AppOrdersRoute,
+  AppResetRoute: AppResetRoute,
   AppShareRoute: AppShareRoute,
   AppSigninRoute: AppSigninRoute,
   AppVouchersRoute: AppVouchersRoute,

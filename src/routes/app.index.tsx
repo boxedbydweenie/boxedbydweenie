@@ -134,7 +134,7 @@ function Splash({ from, name }: { from?: string | undefined; name?: string }) {
           {name ? (
             <>
               <div style={{ textAlign: "center", fontSize: 15, color: "rgba(255,255,255,.8)" }}>Welcome back, {first}</div>
-              <button type="button" className="a-abtn a-lg a-gold" style={{ marginTop: 12 }} onClick={enterApp}>
+              <button type="button" className="a-abtn a-lg a-gold" style={{ marginTop: 12, width: "100%" }} onClick={enterApp}>
                 Open my calendar
               </button>
             </>
