@@ -89,7 +89,7 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
 @keyframes a-word{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
 .a-word{animation:a-word .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes a-tick{to{transform:translateX(-50%)}}
-.a-ticker{animation:a-tick 34s linear infinite}
+.a-ticker{animation:a-tick 40s linear infinite}
 @keyframes bbd-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .a-sway{animation:bbd-sway 5s ease-in-out infinite;transform-origin:50% 40%}
 

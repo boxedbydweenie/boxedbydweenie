@@ -77,30 +77,34 @@ function RotatingWord() {
   );
 }
 
+const PILLS: [string, string][] = [
+  [C.oxblood, "#FFFFFF"],
+  [C.plum, "#FFFFFF"],
+  [C.gold, C.nero],
+  [C.navy, "#FFFFFF"],
+  [C.coral, C.nero],
+  [C.sage, C.nero],
+];
+
+/** Feature pills scroll past in brand colours, like the app's own "inside the app" strip. */
 function Ticker() {
   const row = [...FEATURES, ...FEATURES];
   return (
-    <div
-      aria-label="What the Gift Calendar does"
-      style={{
-        overflow: "hidden",
-        borderTop: "1px solid rgba(255,255,255,.14)",
-        borderBottom: "1px solid rgba(255,255,255,.14)",
-        padding: "11px 0",
-        margin: "0 -24px",
-        WebkitMaskImage: "linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)",
-        maskImage: "linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)",
-      }}
-    >
-      <div className="a-ticker" style={{ display: "flex", width: "max-content", gap: 28 }}>
-        {row.map((f, n) => (
-          <span key={n} style={{ display: "flex", alignItems: "center", gap: 28, fontSize: 13, color: "rgba(255,255,255,.86)", whiteSpace: "nowrap" }}>
-            {f}
-            <span aria-hidden style={{ color: C.gold, fontSize: 11 }}>
-              ✦
-            </span>
-          </span>
-        ))}
+    <div aria-label="What the Gift Calendar does" style={{ margin: "0 -24px", width: "calc(100% + 48px)", alignSelf: "center" }}>
+      <div className="a-eye" style={{ textAlign: "center", fontSize: 12, letterSpacing: ".22em", color: "rgba(255,255,255,.62)", marginBottom: 12 }}>
+        INSIDE THE CALENDAR
+      </div>
+      <div style={{ overflow: "hidden" }}>
+        <div className="a-ticker" style={{ display: "flex", width: "max-content" }}>
+          {row.map((f, n) => {
+            const [bg, fg] = PILLS[n % FEATURES.length % PILLS.length]!;
+            return (
+              <span key={n} style={{ background: bg, color: fg, borderRadius: 999, padding: "0 20px", marginRight: 10, minHeight: 46, display: "inline-flex", alignItems: "center", fontSize: 16, fontWeight: 700, whiteSpace: "nowrap", boxShadow: "0 8px 18px -10px rgba(0,0,0,.6)" }}>
+                {f}
+              </span>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -170,7 +174,7 @@ function Splash({ from, name }: { from?: string | undefined; name?: string }) {
 
         <Ticker />
 
-        <div style={{ marginTop: 20 }}>
+        <div style={{ marginTop: 28 }}>
           {name ? (
             <>
               <div style={{ textAlign: "center", fontSize: 15, color: "rgba(255,255,255,.8)" }}>Welcome back, {first}</div>
