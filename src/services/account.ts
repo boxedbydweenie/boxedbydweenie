@@ -4,6 +4,8 @@ import { customerClient } from "@/lib/supabase";
 import type { AccountUser, Recipient } from "@/types/shop";
 
 export const userStore = createStore<AccountUser | null>("bbd-user", null);
+/** The customer's own picture: an avatar id and/or a small photo. Saved with their account. */
+export const meStore = createStore<{ avatar?: string; photo?: string }>("bbd-me", {});
 export const wishlistStore = createStore<string[]>("bbd-wishlist", []);
 export const recipientsStore = createStore<Recipient[]>("bbd-recipients", []);
 

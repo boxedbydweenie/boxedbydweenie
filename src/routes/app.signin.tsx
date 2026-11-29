@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { PicturePicker } from "@/components/app/PersonFace";
+import { meStore } from "@/services/account";
+import { useMe } from "@/hooks/use-calendar";
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { useUser } from "@/hooks/use-shop";
@@ -15,6 +18,7 @@ function AppSignIn() {
   const { mode = "up" } = Route.useSearch();
   const user = useUser();
   const navigate = useNavigate();
+  const me = useMe();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [show, setShow] = useState(false);
@@ -138,6 +142,18 @@ function AppSignIn() {
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 22 }}>
+        {mode === "up" && (
+          <div>
+            <div style={lab}>Your picture (optional)</div>
+            <PicturePicker
+              id="me"
+              name="You"
+              photo={me.photo}
+              avatar={me.avatar}
+              onChange={(v) => meStore.set({ ...(v.avatar ? { avatar: v.avatar } : {}), ...(v.photo ? { photo: v.photo } : {}) })}
+            />
+          </div>
+        )}
         {mode === "up" && (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <Field id="su-name" name="name" label="First name" autoComplete="given-name" required />

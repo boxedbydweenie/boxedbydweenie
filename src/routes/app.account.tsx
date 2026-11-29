@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useMoments, usePeople, useScheduledGifts } from "@/hooks/use-calendar";
+import { useMe, useMoments, usePeople, useScheduledGifts } from "@/hooks/use-calendar";
 import { useOrders, useRecipients, useUser } from "@/hooks/use-shop";
-import { signOut } from "@/services/account";
+import { meStore, signOut } from "@/services/account";
+import { PersonFace, PicturePicker } from "@/components/app/PersonFace";
 import { updatePerson } from "@/services/calendar";
 import { callAccount } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
@@ -35,6 +36,8 @@ function AppAccount() {
     defaultLeadStore.get,
     defaultLeadStore.server,
   );
+  const me = useMe();
+  const [picOpen, setPicOpen] = useState(false);
   const [code, setCode] = useState("");
   const [balance, setBalance] = useState<{ ok: boolean; text: string } | null>(null);
   const [checking, setChecking] = useState(false);
@@ -108,24 +111,18 @@ function AppAccount() {
       </div>
 
       <div style={{ display: "flex", gap: 14, alignItems: "center", padding: "0 6px" }}>
-        <span
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: "50%",
-            background: C.nero,
-            color: C.gold,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontFamily: "'EB Garamond',Georgia,serif",
-            fontWeight: 500,
-            fontSize: 26,
-            flexShrink: 0,
-          }}
+        <button
+          type="button"
+          onClick={() => setPicOpen((o) => !o)}
+          aria-label="Change your picture"
+          aria-expanded={picOpen}
+          style={{ border: 0, background: "none", padding: 0, cursor: "pointer", position: "relative", lineHeight: 0 }}
         >
-          {initials}
-        </span>
+          <PersonFace person={{ id: "me", name: user.name, photo: me.photo, avatar: me.avatar }} size={64} />
+          <span aria-hidden="true" style={{ position: "absolute", right: -3, bottom: -3, width: 24, height: 24, borderRadius: "50%", background: C.nero, color: C.gold, border: `2px solid ${C.ivory}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12 }}>
+            ✎
+          </span>
+        </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1 className="a-dsp" style={{ fontSize: 30 }}>
             {user.name}
@@ -143,6 +140,19 @@ function AppAccount() {
           </div>
         </div>
       </div>
+
+      {picOpen && (
+        <div style={{ background: "#FFFFFF", border: `1.5px solid ${C.line}`, borderRadius: 20, padding: 16 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12 }}>Your picture</div>
+          <PicturePicker
+            id="me"
+            name={user.name}
+            photo={me.photo}
+            avatar={me.avatar}
+            onChange={(v) => meStore.set({ ...(v.avatar ? { avatar: v.avatar } : {}), ...(v.photo ? { photo: v.photo } : {}) })}
+          />
+        </div>
+      )}
 
       <div style={{ display: "flex", gap: 10 }}>
         <div
