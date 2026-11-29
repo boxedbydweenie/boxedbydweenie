@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PersonFace } from "@/components/app/PersonFace";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useCustomMoments, useMoments } from "@/hooks/use-calendar";
 import { OCCASION_ABOUT } from "@/data/occasionAbout";
@@ -236,9 +237,7 @@ function AppOccasion() {
                   onClick={() => setWho((w) => (on ? w.filter((x) => x !== p.id) : [...w, p.id]))}
                   style={{ ...chip(on), paddingLeft: 8, gap: 8, cursor: "pointer" }}
                 >
-                  <span aria-hidden style={{ width: 28, height: 28, borderRadius: "50%", ...avatarColour(p.id), display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, overflow: "hidden" }}>
-                    {p.photo ? <img src={p.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : p.name.slice(0, 1).toUpperCase()}
-                  </span>
+                  <PersonFace person={p} size={28} />
                   {p.name.split(" ")[0]}
                 </button>
               );

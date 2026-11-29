@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PersonFace } from "@/components/app/PersonFace";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { z } from "zod";
 import { usePeople } from "@/hooks/use-calendar";
@@ -275,24 +276,7 @@ function GreetScreen() {
   return (
     <Shell onBack={back} eyebrow={title}>
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 6 }}>
-        <span
-          aria-hidden="true"
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: "50%",
-            ...avatarColour(person.id),
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontFamily: "'EB Garamond',Georgia,serif",
-            fontSize: 26,
-            overflow: "hidden",
-            flexShrink: 0,
-          }}
-        >
-          {person.photo ? <img src={person.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : first.slice(0, 1).toUpperCase()}
-        </span>
+        <PersonFace person={person} size={56} />
         <div style={{ minWidth: 0 }}>
           <h1 className="a-dsp" style={{ fontSize: 30, color: C.plum }}>
             For <span className="a-name" style={{ color: C.goldText }}>{first}</span>

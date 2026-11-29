@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PersonFace } from "@/components/app/PersonFace";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { usePeople, useScheduledGifts } from "@/hooks/use-calendar";
@@ -139,30 +140,7 @@ function AppPerson() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <div style={{ marginTop: -48, background: "#FFFFFF", borderRadius: "50%" }}>
             <Ring size={104} days={next?.days ?? 60}>
-              {person.photo ? (
-                <img
-                  src={person.photo}
-                  alt=""
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              ) : (
-                <span
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    background: C.nero,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontFamily: "'EB Garamond',Georgia,serif",
-                    fontWeight: 500,
-                    fontSize: 40,
-                    color: C.gold,
-                  }}
-                >
-                  {first.slice(0, 1).toUpperCase()}
-                </span>
-              )}
+              <PersonFace person={person} size={104} />
             </Ring>
           </div>
           {milestone && (

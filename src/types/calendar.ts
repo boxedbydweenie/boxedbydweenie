@@ -93,6 +93,8 @@ export interface Person {
   name: string;
   relationship: Relationship;
   photo?: string;
+  /** Illustrated avatar id (a1 to a12), used when there is no photo. */
+  avatar?: string;
   dates: PersonalDate[];
   notes: PersonNotes;
   reminder: Reminder;

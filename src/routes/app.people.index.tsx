@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { PersonFace } from "@/components/app/PersonFace";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { usePeople, useScheduledGifts } from "@/hooks/use-calendar";
@@ -145,35 +146,7 @@ function AppPeople() {
                   borderTop: n ? `1px solid ${C.line}` : 0,
                 }}
               >
-                {p.photo ? (
-                  <img
-                    src={p.photo}
-                    alt=""
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: "50%",
-                      objectFit: "cover",
-                      flexShrink: 0,
-                    }}
-                  />
-                ) : (
-                  <span
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: "50%",
-                      ...avatarColour(p.id),
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontWeight: 700,
-                      flexShrink: 0,
-                    }}
-                  >
-                    {p.name.slice(0, 1).toUpperCase()}
-                  </span>
-                )}
+                <PersonFace person={p} size={42} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <strong
                     style={{

@@ -79,6 +79,8 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
 .a-day-off{opacity:.5}
 .bbd-app .a-day-hero .a-day-ic{color:#E7B93B}
 .a-day-ic{width:42px;height:42px;border-radius:12px;flex-shrink:0;background:#F6F2EA;color:${C.plum};display:flex;align-items:center;justify-content:center}
+@keyframes a-orbit{to{transform:rotate(270deg)}}
+.a-orbit{transform:rotate(-90deg);animation:a-orbit 4.5s linear infinite;pointer-events:none}
 @keyframes a-drift{to{background-position:380px 380px}}
 .a-drift{animation:a-drift 70s linear infinite}
 .a-glow{position:absolute;width:420px;height:420px;border-radius:50%;left:50%;top:6%;margin-left:-210px;background:radial-gradient(circle,rgba(232,185,60,.28),transparent 66%);animation:a-breathe 6s ease-in-out infinite;pointer-events:none}
@@ -138,7 +140,7 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
   .a-bleed{margin:24px 0 0;border-radius:24px;padding:28px 30px}
   .a-topbar{padding-left:40px;padding-right:40px}
 }
-@media (prefers-reduced-motion:reduce){.a-sway,.a-screen,.a-skel,.a-drift,.a-glow,.a-spark,.a-word,.a-ticker{animation:none}.a-spark{display:none}.a-abtn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.a-sway,.a-screen,.a-skel,.a-drift,.a-glow,.a-spark,.a-word,.a-ticker,.a-orbit{animation:none}.a-orbit{display:none}.a-spark{display:none}.a-abtn:active{transform:none}}
 `;
 
 /** Phones and small tablets: show the app at 75% scale, like a native app. Laptops stay at 100%. */
