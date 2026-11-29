@@ -13,6 +13,8 @@ type Props = {
   /** Who it is for. Without one, gifts and vouchers still work; messages and cards ask to pick someone first. */
   personId?: string | undefined;
   first?: string | undefined;
+  /** Everyone chosen, in order. With more than one, messages and cards go one after another and gifts wait for a single pick. */
+  everyone?: string[] | undefined;
   /** Shop occasion filter, when the day is a shared one like Mother's Day. */
   shopOccasion?: string | undefined;
   /** Set for a shared day, so the message says "Happy Mother's Day" and not the person's birthday. */
@@ -28,7 +30,10 @@ const ic = (d: ReactNode) => (
 );
 
 /** Every way to mark a day, in one list. The gift is first and highlighted; the rest are equal. */
-export function DayActions({ personId, first, shopOccasion, day, plan, onUndoPlan }: Props) {
+export function DayActions({ personId: single, first, everyone, shopOccasion, day, plan, onUndoPlan }: Props) {
+  const many = (everyone?.length ?? 0) > 1;
+  const personId = many ? everyone![0] : single;
+  const queue = many ? { queue: everyone!.slice(1).join(",") } : {};
   const dayBits = day ? { day: day.iso, dayName: day.name } : {};
   const who = first ?? "them";
   const need = !personId;
@@ -36,11 +41,11 @@ export function DayActions({ personId, first, shopOccasion, day, plan, onUndoPla
   const rows: { key: string; title: string; sub: string; icon: ReactNode; link: ((body: ReactNode, cls: string) => ReactNode) | null; hero?: boolean }[] = [
     {
       key: "gift",
-      title: first ? `Choose a gift for ${first}` : "Choose a gift",
-      sub: "Boxes and hampers, delivered in time",
+      title: many ? "Choose a gift" : first ? `Choose a gift for ${first}` : "Choose a gift",
+      sub: many ? "Gifts go to one person at a time" : "Boxes and hampers, delivered in time",
       icon: <IconGift style={{ width: 22, height: 22 }} />,
       hero: true,
-      link: (body, cls) => (
+      link: many ? null : (body, cls) => (
         <Link to="/app/shop" search={{ ...(personId ? { for: personId } : {}), ...(shopOccasion ? { occasion: shopOccasion } : {}) }} className={cls}>
           {body}
         </Link>
@@ -53,7 +58,7 @@ export function DayActions({ personId, first, shopOccasion, day, plan, onUndoPla
       icon: ic(<path d="M4 5.5h16v10H9l-5 4z" />),
       link: personId
         ? (body, cls) => (
-            <Link to="/app/greet/$personId" params={{ personId }} search={{ mode: "message", ...dayBits }} className={cls}>
+            <Link to="/app/greet/$personId" params={{ personId }} search={{ mode: "message", ...dayBits, ...queue }} className={cls}>
               {body}
             </Link>
           )
@@ -71,7 +76,7 @@ export function DayActions({ personId, first, shopOccasion, day, plan, onUndoPla
       ),
       link: personId
         ? (body, cls) => (
-            <Link to="/app/greet/$personId" params={{ personId }} search={{ mode: "card", ...dayBits }} className={cls}>
+            <Link to="/app/greet/$personId" params={{ personId }} search={{ mode: "card", ...dayBits, ...queue }} className={cls}>
               {body}
             </Link>
           )
@@ -80,14 +85,14 @@ export function DayActions({ personId, first, shopOccasion, day, plan, onUndoPla
     {
       key: "voucher",
       title: "Send a voucher",
-      sub: `Let ${who} choose`,
+      sub: many ? "One person at a time" : `Let ${who} choose`,
       icon: ic(
         <>
           <rect x="3.5" y="7" width="17" height="11" rx="2" />
           <path d="M3.5 12h17M9 7v11" />
         </>,
       ),
-      link: (body, cls) => (
+      link: many ? null : (body, cls) => (
         <Link to="/app/vouchers" search={personId ? { for: personId } : {}} className={cls}>
           {body}
         </Link>
@@ -121,6 +126,11 @@ export function DayActions({ personId, first, shopOccasion, day, plan, onUndoPla
       })}
       {need && (
         <p style={{ margin: "2px 4px 0", fontSize: 13, color: C.muted }}>Choose who it is for to write a message or make a card.</p>
+      )}
+      {many && (
+        <p style={{ margin: "2px 4px 0", fontSize: 13, color: C.muted }}>
+          You&rsquo;ll write once and we&rsquo;ll go through each person, swapping in their name. To send a gift, pick just one person.
+        </p>
       )}
       {plan === "none" ? (
         <p style={{ textAlign: "center", fontSize: 13.5, color: C.muted, margin: "6px 0 0" }}>

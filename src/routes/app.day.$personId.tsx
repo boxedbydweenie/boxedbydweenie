@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { PersonFace } from "@/components/app/PersonFace";
 import { z } from "zod";
 import { usePeople } from "@/hooks/use-calendar";
 import { daysUntil, nextDateFor, nextOccurrence, todayIso } from "@/services/calendar";
@@ -58,12 +59,9 @@ function DayScreen() {
         </div>
 
         <section style={{ textAlign: "center", paddingTop: 8 }}>
-          <span
-            aria-hidden="true"
-            style={{ width: 84, height: 84, borderRadius: "50%", margin: "0 auto", ...avatarColour(person.id), display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'EB Garamond',Georgia,serif", fontSize: 38, overflow: "hidden" }}
-          >
-            {person.photo ? <img src={person.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : first.slice(0, 1).toUpperCase()}
-          </span>
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <PersonFace person={person} size={84} />
+          </div>
           <div className="a-eye" style={{ fontSize: 11, marginTop: 16 }}>
             {days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`}
           </div>

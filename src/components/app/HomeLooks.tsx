@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { toast } from "sonner";
+import { enablePush } from "@/services/push";
 import { Link } from "@tanstack/react-router";
 import { OCCASIONS } from "@/data/occasions";
 import { PRODUCTS } from "@/data/products";
@@ -15,7 +17,6 @@ import {
   IconPlus,
   InstallHelp,
   PAGE_BG,
-  avatarColour,
   canInstall,
   celebrationLine,
   greeting,
@@ -26,6 +27,7 @@ import {
   usePlatform,
   type UpcomingItem,
 } from "@/components/app/kit";
+import { PersonFace } from "@/components/app/PersonFace";
 import { NoticePanel, syncNotices, useUnreadCount } from "@/components/app/Notifications";
 import { hideSetup, markTodoDone, planKey, setPlan, usePlans, useSetup } from "@/components/app/plans";
 
@@ -137,11 +139,8 @@ export function LookCountdown({ name, items, people }: LookProps) {
           <div style={{ fontSize: 12, color: C.muted, letterSpacing: ".02em" }}>
             {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
           </div>
-          <h1 style={{ margin: "1px 0 0", fontSize: 17, fontWeight: 500, color: C.nero, lineHeight: 1.25 }}>
-            {greeting()},{" "}
-            <span className="a-name" style={{ color: C.goldText, fontSize: 23 }}>
-              {first(name)}
-            </span>
+          <h1 style={{ margin: "1px 0 0", fontFamily: "inherit", fontSize: 17, fontWeight: 500, color: C.nero, lineHeight: 1.25 }}>
+            {greeting()}, {first(name)}
           </h1>
         </div>
         <button
@@ -251,11 +250,7 @@ function Hero({ item }: { item: UpcomingItem }) {
         {longDate(item.date)}
         {!plan && !item.sorted && !today && s.label === "Order today" ? (
           <strong style={{ color: C.oxblood, fontWeight: 700 }}> · Order today for delivery</strong>
-        ) : !today && item.orderBy && !item.sorted && item.orderBy > todayIso() ? (
-          ` · order by ${shortDate(item.orderBy)}`
-        ) : (
-          ""
-        )}
+        ) : null}
       </p>
 
       <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 12, minHeight: 26, flexWrap: "wrap" }}>
@@ -291,8 +286,8 @@ function Hero({ item }: { item: UpcomingItem }) {
                 to="/app/greet/$personId"
                 params={{ personId: item.personId! }}
                 search={{ mode: "message" }}
-                className="a-abtn a-lg"
-                style={primaryBtn}
+                className="a-abtn"
+                style={heroBtn}
               >
                 <IconMessage /> Write {who} a message
               </Link>
@@ -302,7 +297,7 @@ function Hero({ item }: { item: UpcomingItem }) {
             </>
           ) : (
             <>
-              <Link to="/app/shop" search={{ for: item.personId! }} className="a-abtn a-lg" style={primaryBtn}>
+              <Link to="/app/shop" search={{ for: item.personId! }} className="a-abtn" style={heroBtn}>
                 Choose a gift for {who}
               </Link>
               <Link
@@ -317,7 +312,7 @@ function Hero({ item }: { item: UpcomingItem }) {
           )
         ) : (
           <>
-            <Link to="/app/shop" search={occ ? { occasion: occ } : {}} className="a-abtn a-lg" style={primaryBtn}>
+            <Link to="/app/shop" search={occ ? { occasion: occ } : {}} className="a-abtn" style={heroBtn}>
               See gift ideas
             </Link>
             <Link to="/app/vouchers" style={softLink}>
@@ -338,6 +333,17 @@ const primaryBtn: CSSProperties = {
   minHeight: 54,
   fontSize: 15,
   boxShadow: "0 12px 24px -14px rgba(57,36,63,.75)",
+};
+const heroBtn: CSSProperties = {
+  display: "inline-flex",
+  width: "auto",
+  background: C.plum,
+  color: "#FFFFFF",
+  borderRadius: 999,
+  minHeight: 44,
+  padding: "0 26px",
+  fontSize: 14.5,
+  boxShadow: "0 10px 20px -14px rgba(57,36,63,.8)",
 };
 const softLink: CSSProperties = {
   fontSize: 13.5,
@@ -410,6 +416,10 @@ function CountdownRing({ days }: { days: number }) {
           strokeDasharray={`${circ * frac} ${circ}`}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
+      </svg>
+      <svg className="a-orbit" viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#FFFFFF" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${circ * 0.09} ${circ}`} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F0CD67" strokeWidth={stroke - 2} strokeLinecap="round" strokeDasharray={`${circ * 0.24} ${circ}`} strokeDashoffset={circ * 0.09} opacity=".5" />
       </svg>
       <div
         aria-hidden="true"
@@ -624,31 +634,7 @@ function DateTile({ iso, tone }: { iso: string; tone: string }) {
 }
 
 function Avatar({ person, size }: { person: Person; size: number }) {
-  const col = avatarColour(person.id);
-  return (
-    <span
-      aria-hidden="true"
-      style={{
-        width: size,
-        height: size,
-        borderRadius: "50%",
-        flexShrink: 0,
-        ...col,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontFamily: "'EB Garamond',Georgia,serif",
-        fontSize: size * 0.44,
-        overflow: "hidden",
-      }}
-    >
-      {person.photo ? (
-        <img src={person.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      ) : (
-        person.name.slice(0, 1).toUpperCase()
-      )}
-    </span>
-  );
+  return <PersonFace person={person} size={size} />;
 }
 
 /* ---------- Your people: avatars with names ---------- */
@@ -990,9 +976,10 @@ function SetupCard() {
   const ask = () => {
     if (perm === "unsupported") return setHelp((h) => !h);
     if (perm === "default")
-      void Notification.requestPermission().then((r) => {
-        setPerm(r);
+      void enablePush().then((r) => {
+        setPerm(typeof Notification !== "undefined" ? Notification.permission : "denied");
         if (r === "granted") markTodoDone("notify");
+        else if (r === "error") toast.error("We couldn't switch reminders on. Please try again in a moment.");
       });
   };
   const install = () => {

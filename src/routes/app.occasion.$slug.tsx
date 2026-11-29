@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PersonFace } from "@/components/app/PersonFace";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useCustomMoments, useMoments } from "@/hooks/use-calendar";
 import { OCCASION_ABOUT } from "@/data/occasionAbout";
@@ -30,8 +31,8 @@ function AppOccasion() {
   const custom = useCustomMoments();
   const people = usePeople();
   const hidden = useHiddenHolidays();
-  const [who, setWho] = useState("");
-  const whoFirst = people.find((p) => p.id === who)?.name.split(" ")[0];
+  const [who, setWho] = useState<string[]>([]);
+  const whoFirst = people.find((p) => p.id === who[0])?.name.split(" ")[0];
   const [inst, setInst] = useState<OccasionInstance | null | undefined>(undefined);
   useEffect(() => {
     void getOccasion(slug).then(setInst);
@@ -216,7 +217,7 @@ function AppOccasion() {
       </div>
 
       <Block title={`Send something for ${o.name}`}>
-        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Who is it for?</div>
+        <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Who is it for? <span style={{ fontWeight: 400, color: C.muted }}>Pick one or several.</span></div>
         {people.length === 0 ? (
           <p style={{ ...para, color: C.muted, fontSize: 14 }}>
             Add someone to your people to send them a message or a card.{" "}
@@ -227,18 +228,16 @@ function AppOccasion() {
         ) : (
           <ChipRow label="Who is it for?">
             {people.map((p) => {
-              const on = who === p.id;
+              const on = who.includes(p.id);
               return (
                 <button
                   key={p.id}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => setWho(on ? "" : p.id)}
+                  onClick={() => setWho((w) => (on ? w.filter((x) => x !== p.id) : [...w, p.id]))}
                   style={{ ...chip(on), paddingLeft: 8, gap: 8, cursor: "pointer" }}
                 >
-                  <span aria-hidden style={{ width: 28, height: 28, borderRadius: "50%", ...avatarColour(p.id), display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, overflow: "hidden" }}>
-                    {p.photo ? <img src={p.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : p.name.slice(0, 1).toUpperCase()}
-                  </span>
+                  <PersonFace person={p} size={28} />
                   {p.name.split(" ")[0]}
                 </button>
               );
@@ -247,7 +246,8 @@ function AppOccasion() {
         )}
         <div style={{ marginTop: 14 }}>
           <DayActions
-            personId={who || undefined}
+            personId={who[0]}
+            everyone={who}
             first={whoFirst}
             shopOccasion={o.shop.occasion}
             day={{ iso: inst.date ?? today, name: o.name }}

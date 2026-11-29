@@ -79,6 +79,8 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
 .a-day-off{opacity:.5}
 .bbd-app .a-day-hero .a-day-ic{color:#E7B93B}
 .a-day-ic{width:42px;height:42px;border-radius:12px;flex-shrink:0;background:#F6F2EA;color:${C.plum};display:flex;align-items:center;justify-content:center}
+@keyframes a-orbit{to{transform:rotate(270deg)}}
+.a-orbit{transform:rotate(-90deg);animation:a-orbit 4.5s linear infinite;pointer-events:none}
 @keyframes a-drift{to{background-position:380px 380px}}
 .a-drift{animation:a-drift 70s linear infinite}
 .a-glow{position:absolute;width:420px;height:420px;border-radius:50%;left:50%;top:6%;margin-left:-210px;background:radial-gradient(circle,rgba(232,185,60,.28),transparent 66%);animation:a-breathe 6s ease-in-out infinite;pointer-events:none}
@@ -101,6 +103,7 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
 .a-screen{flex:1;display:flex;flex-direction:column;animation:a-in .22s ease both}
 @keyframes a-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .a-tabbar{position:fixed;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;background:${C.plum};border:1px solid rgba(231,185,59,.38);border-radius:30px;display:flex;align-items:stretch;padding:0 6px;height:78px;box-sizing:border-box;box-shadow:0 22px 44px -12px rgba(41,40,40,.55),0 4px 12px rgba(41,40,40,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+@media (max-width:639px){.a-main{flex:0 0 auto;width:80%;margin:0 auto}.a-shell{justify-content:center}.a-tabbar{left:10%;right:10%}.a-bleed{margin-left:calc(-12.5% - var(--bleed,16px));margin-right:calc(-12.5% - var(--bleed,16px));padding-left:calc(12.5% + var(--bleed,16px) + 6px);padding-right:calc(12.5% + var(--bleed,16px) + 6px)}.a-fullbleed{margin-left:-12.5%;margin-right:-12.5%;padding-left:calc(12.5% + 22px)!important;padding-right:calc(12.5% + 22px)!important}}
 .bbd-app .a-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(244,239,229,.7);position:relative;-webkit-user-select:none;user-select:none;min-width:0;transition:color .2s ease,transform .15s ease}
 .bbd-app .a-tab:active{transform:scale(.94)}
 .a-tab svg{width:26px!important;height:26px!important;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
@@ -138,7 +141,7 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
   .a-bleed{margin:24px 0 0;border-radius:24px;padding:28px 30px}
   .a-topbar{padding-left:40px;padding-right:40px}
 }
-@media (prefers-reduced-motion:reduce){.a-sway,.a-screen,.a-skel,.a-drift,.a-glow,.a-spark,.a-word,.a-ticker{animation:none}.a-spark{display:none}.a-abtn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.a-sway,.a-screen,.a-skel,.a-drift,.a-glow,.a-spark,.a-word,.a-ticker,.a-orbit{animation:none}.a-orbit{display:none}.a-spark{display:none}.a-abtn:active{transform:none}}
 `;
 
 /** Phones and small tablets: show the app at 75% scale, like a native app. Laptops stay at 100%. */

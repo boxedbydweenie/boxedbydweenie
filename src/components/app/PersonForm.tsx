@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
+import { AVATARS, AvatarPreview, PersonFace, defaultAvatar } from "./PersonFace";
 import { addPerson, nextOccurrence, todayIso, updatePerson } from "@/services/calendar";
 import type { Person, PersonalDate, PersonalDateType, Relationship } from "@/types/calendar";
 import {
@@ -155,6 +156,10 @@ export function PersonForm({
   const [step, setStep] = useState<1 | 2>(editing ? 2 : 1);
   const [name, setName] = useState(editing?.name ?? "");
   const [photo, setPhoto] = useState<string | undefined>(editing?.photo);
+  const [avatar, setAvatar] = useState<string | undefined>(() =>
+    editing ? editing.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)]!.id,
+  );
+  const faceId = editing?.id ?? "new";
   const [rel, setRel] = useState<string>(() =>
     editing ? (RELS.find(([, r]) => r === editing.relationship)?.[0] ?? "Friend") : "",
   );
@@ -235,11 +240,13 @@ export function PersonForm({
     };
     try {
       if (editing) {
+        const { photo: _oldPhoto, avatar: _oldAvatar, ...kept } = editing;
         const p: Person = {
-          ...editing,
+          ...kept,
           name: name.trim(),
           relationship,
           ...(photo ? { photo } : {}),
+          ...(avatar ? { avatar } : {}),
           notes,
           reminder,
           dates: list.map((x) => ({ ...x, personId: editing.id })),
@@ -251,6 +258,7 @@ export function PersonForm({
           name: name.trim(),
           relationship,
           ...(photo ? { photo } : {}),
+          ...(avatar ? { avatar } : {}),
           notes,
           reminder,
           dates: list.map(({ id: _i, ...x }) => x),
@@ -301,12 +309,12 @@ export function PersonForm({
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          aria-label="Add a photo (optional)"
+          aria-label="Upload a photo"
           style={{
             width: 76,
             height: 76,
             borderRadius: "50%",
-            background: C.sage,
+            background: "transparent",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -318,19 +326,7 @@ export function PersonForm({
             color: C.nero,
           }}
         >
-          {photo ? (
-            <img
-              src={photo}
-              alt=""
-              style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
-            />
-          ) : (
-            <span
-              style={{ fontFamily: "'EB Garamond',Georgia,serif", fontWeight: 500, fontSize: 34 }}
-            >
-              {name.trim().slice(0, 1).toUpperCase() || "+"}
-            </span>
-          )}
+          <PersonFace person={{ id: faceId, name, photo, avatar }} size={76} />
           <span
             style={{
               position: "absolute",
@@ -385,6 +381,39 @@ export function PersonForm({
           </p>
         </div>
       </div>
+
+      <Section title="Picture" hint="Pick an avatar, or upload a photo of them. You can change it any time.">
+        <ChipRow label="Avatars">
+          {AVATARS.map((a) => {
+            const on = !photo && (avatar ?? defaultAvatar(faceId)) === a.id;
+            return (
+              <button
+                key={a.id}
+                type="button"
+                aria-pressed={on}
+                aria-label={`Avatar ${a.id.slice(1)}`}
+                onClick={() => {
+                  setAvatar(a.id);
+                  setPhoto(undefined);
+                }}
+                style={{ border: 0, padding: 3, borderRadius: "50%", background: on ? C.plum : "transparent", cursor: "pointer", lineHeight: 0, boxShadow: on ? `0 0 0 2px ${C.gold}` : "none" }}
+              >
+                <AvatarPreview id={a.id} size={46} />
+              </button>
+            );
+          })}
+        </ChipRow>
+        <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+          <button type="button" onClick={() => fileRef.current?.click()} style={{ ...chip(false), minHeight: 40, fontSize: 13 }}>
+            {photo ? "Change photo" : "Upload a photo"}
+          </button>
+          {photo && (
+            <button type="button" onClick={() => setPhoto(undefined)} style={{ ...chip(false), minHeight: 40, fontSize: 13 }}>
+              Remove photo
+            </button>
+          )}
+        </div>
+      </Section>
 
       <Section title="They are your">
         <ChipRow>
