@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { Person } from "@/types/calendar";
 
 /**
@@ -112,5 +112,90 @@ export function AvatarPreview({ id, size }: { id: string; size: number }) {
     <span aria-hidden="true" style={{ width: size, height: size, borderRadius: "50%", overflow: "hidden", display: "inline-block", lineHeight: 0, flexShrink: 0 }}>
       <Drawing l={l} />
     </span>
+  );
+}
+
+/** Squares a photo and shrinks it to 240px, so it stays small enough to save with the account. */
+export function resizePhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const size = 240;
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const s = Math.min(img.width, img.height);
+      c.getContext("2d")?.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("bad image"));
+    };
+    img.src = url;
+  });
+}
+
+/** Pick an avatar or upload a photo. Used for the customer's own picture. */
+export function PicturePicker({
+  id,
+  name,
+  photo,
+  avatar,
+  onChange,
+}: {
+  id: string;
+  name: string;
+  photo?: string | undefined;
+  avatar?: string | undefined;
+  onChange: (v: { photo?: string | undefined; avatar?: string | undefined }) => void;
+}) {
+  const file = useRef<HTMLInputElement>(null);
+  const current = avatar ?? defaultAvatar(id);
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <PersonFace person={{ id, name, photo, avatar }} size={72} />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" onClick={() => file.current?.click()} className="a-abtn a-line" style={{ minHeight: 40, padding: "0 16px", fontSize: 13 }}>
+            {photo ? "Change photo" : "Upload a photo"}
+          </button>
+          {photo && (
+            <button type="button" onClick={() => onChange({ avatar, photo: undefined })} className="a-abtn a-line" style={{ minHeight: 40, padding: "0 16px", fontSize: 13 }}>
+              Remove photo
+            </button>
+          )}
+        </div>
+        <input
+          ref={file}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void resizePhoto(f).then((p) => onChange({ photo: p, avatar })).catch(() => {});
+            e.target.value = "";
+          }}
+        />
+      </div>
+      <div className="a-chiprow" role="group" aria-label="Avatars" style={{ marginTop: 12 }}>
+        {AVATARS.map((a) => {
+          const on = !photo && current === a.id;
+          return (
+            <button
+              key={a.id}
+              type="button"
+              aria-pressed={on}
+              aria-label={`Avatar ${a.id.slice(1)}`}
+              onClick={() => onChange({ avatar: a.id, photo: undefined })}
+              style={{ border: 0, padding: 3, borderRadius: "50%", background: on ? "#39243F" : "transparent", cursor: "pointer", lineHeight: 0, boxShadow: on ? "0 0 0 2px #E7B93B" : "none" }}
+            >
+              <AvatarPreview id={a.id} size={46} />
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

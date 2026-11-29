@@ -47,15 +47,6 @@ function AppHome() {
 
 /* ---------- 1.1 Welcome ---------- */
 const WORDS = ["date", "birthday", "anniversary", "occasion", "celebration"];
-const FEATURES = [
-  "Never miss a birthday",
-  "Gifts delivered before the day",
-  "Custom cards and messages",
-  "Reminders a fortnight ahead",
-  "Mother's Day, Eid, Christmas and more",
-  "Staff and client gifts",
-  "Invite family to share dates",
-];
 
 /** The word in the headline changes every couple of seconds. Reduced motion keeps "date". */
 function RotatingWord() {
@@ -74,39 +65,6 @@ function RotatingWord() {
         {WORDS[i]}
       </span>
     </span>
-  );
-}
-
-const PILLS: [string, string][] = [
-  [C.oxblood, "#FFFFFF"],
-  [C.plum, "#FFFFFF"],
-  [C.gold, C.nero],
-  [C.navy, "#FFFFFF"],
-  [C.coral, C.nero],
-  [C.sage, C.nero],
-];
-
-/** Feature pills scroll past in brand colours, like the app's own "inside the app" strip. */
-function Ticker() {
-  const row = [...FEATURES, ...FEATURES];
-  return (
-    <div aria-label="What the Gift Calendar does" style={{ width: "100vw", marginLeft: "calc(50% - 50vw)" }}>
-      <div className="a-eye" style={{ textAlign: "center", fontSize: 11, letterSpacing: ".22em", color: "rgba(255,255,255,.62)", marginBottom: 10 }}>
-        INSIDE THE CALENDAR
-      </div>
-      <div style={{ overflow: "hidden" }}>
-        <div className="a-ticker" style={{ display: "flex", width: "max-content" }}>
-          {row.map((f, n) => {
-            const [bg, fg] = PILLS[n % FEATURES.length % PILLS.length]!;
-            return (
-              <span key={n} style={{ background: bg, color: fg, borderRadius: 999, padding: "0 14px", marginRight: 8, minHeight: 34, display: "inline-flex", alignItems: "center", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", boxShadow: "0 6px 12px -8px rgba(0,0,0,.6)" }}>
-                {f}
-              </span>
-            );
-          })}
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -172,9 +130,7 @@ function Splash({ from, name }: { from?: string | undefined; name?: string }) {
           )}
         </div>
 
-        <Ticker />
-
-        <div style={{ marginTop: 28 }}>
+        <div style={{ marginTop: 8 }}>
           {name ? (
             <>
               <div style={{ textAlign: "center", fontSize: 15, color: "rgba(255,255,255,.8)" }}>Welcome back, {first}</div>
@@ -185,19 +141,19 @@ function Splash({ from, name }: { from?: string | undefined; name?: string }) {
           ) : (
             <>
               <Link to="/app/signin" search={{ mode: "up" }} className="a-abtn a-lg a-gold">
-                Create my calendar
+                Get started
               </Link>
-              <Link to="/app/signin" search={{ mode: "in" }} className="a-abtn a-lg a-white-line" style={{ marginTop: 10 }}>
-                I already have an account
-              </Link>
-              <Link to="/app/shop" style={{ display: "block", textAlign: "center", fontSize: 14, fontWeight: 600, marginTop: 14, color: "#FFFFFF", textDecoration: "underline" }}>
-                Just browsing? Visit the shop
-              </Link>
+              <div style={{ textAlign: "center", marginTop: 14, fontSize: 14, color: "rgba(255,255,255,.8)" }}>
+                Already have an account?{" "}
+                <Link to="/app/signin" search={{ mode: "in" }} style={{ color: "#FFFFFF", fontWeight: 700, textDecoration: "underline" }}>
+                  Sign in
+                </Link>
+              </div>
             </>
           )}
-          <div className="a-dsp" style={{ textAlign: "center", fontSize: 17, color: C.gold, marginTop: 16 }}>
-            We exist for the love of gifting.
-          </div>
+          <Link to="/app/shop" style={{ display: "block", textAlign: "center", fontSize: 14, fontWeight: 600, marginTop: 14, color: C.gold, textDecoration: "underline", textUnderlineOffset: 3 }}>
+            Explore giftshop
+          </Link>
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { customerClient } from "@/lib/supabase";
-import { recipientsStore, toUser, userStore, wishlistStore } from "@/services/account";
+import { meStore, recipientsStore, toUser, userStore, wishlistStore } from "@/services/account";
 import { customMomentsStore, momentsStore, peopleStore, scheduledStore } from "@/services/calendar";
 import { mergeOrder, ordersStore, type ServerOrder } from "@/services/orders";
 import { importSharedDates } from "@/services/sharedDates";
@@ -16,6 +16,7 @@ const KEYS: [string, Syncable, unknown][] = [
   ["scheduled", scheduledStore as unknown as Syncable, []],
   ["moments", momentsStore as unknown as Syncable, []],
   ["custom_moments", customMomentsStore as unknown as Syncable, []],
+  ["profile", meStore as unknown as Syncable, {}],
 ];
 let started = false;
 let refresher: (() => Promise<void>) | null = null;
@@ -68,7 +69,14 @@ export function startAccountSync() {
     for (const [key, store, empty] of KEYS) {
       const server = rows.get(key);
       const local = store.get();
-      if (Array.isArray(server) && server.length) {
+      const isObj = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+      if (isObj(server) && Object.keys(server).length) {
+        store.set(server as never);
+      } else if (isObj(local) && Object.keys(local).length && !Array.isArray(empty)) {
+        applying = false;
+        push(key, store);
+        applying = true;
+      } else if (Array.isArray(server) && server.length) {
         // Merge guest data made before sign-in: keep server items, add local ones with new ids.
         const ids = new Set(
           server.map((x: { id?: string } | string) => (typeof x === "string" ? x : x.id)),

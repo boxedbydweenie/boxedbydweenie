@@ -113,7 +113,7 @@ function AppLayout() {
         {showChrome && (
           <Sidebar path={path} bag={bag} name={user?.name ?? ""} signedIn={Boolean(user)} />
         )}
-        <main className={`a-main${showChrome ? " a-tabs-on" : ""}`}>
+        <main className={`a-main${showChrome ? " a-tabs-on" : ""}${signedOutSplash ? "" : " a-narrow"}`}>
           <div key={`${path}#${refreshes}`} className="a-screen">
             {locked ? (
               <Locked />

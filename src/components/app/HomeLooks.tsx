@@ -6,7 +6,7 @@ import { OCCASIONS } from "@/data/occasions";
 import { PRODUCTS } from "@/data/products";
 import { todayIso } from "@/services/calendar";
 import { formatNaira } from "@/lib/format";
-import { useMoments } from "@/hooks/use-calendar";
+import { useMe, useMoments } from "@/hooks/use-calendar";
 import type { Person } from "@/types/calendar";
 import type { ShopProduct } from "@/types/shop";
 import {
@@ -104,6 +104,7 @@ export function LookCountdown({ name, items, people }: LookProps) {
   const heroPerson = hero?.personId ? people.find((p) => p.id === hero.personId) : undefined;
   const [noticesOpen, setNoticesOpen] = useState(false);
   const unread = useUnreadCount();
+  const me = useMe();
   const [scrolled, setScrolled] = useState(false);
 
   const sig = items.map((i) => `${i.key}:${i.days}`).join("|");
@@ -121,6 +122,7 @@ export function LookCountdown({ name, items, people }: LookProps) {
   return (
     <div style={{ background: PAGE_BG, minHeight: "100dvh", padding: "0 20px 28px" }}>
       <header
+        className="a-headfull"
         style={{
           position: "sticky",
           top: 0,
@@ -177,7 +179,11 @@ export function LookCountdown({ name, items, people }: LookProps) {
           )}
         </button>
         <Link to="/app/account" aria-label="Your account" style={roundBtn(C.plum, "#FFFFFF")}>
-          <span style={{ fontWeight: 700, fontSize: 13 }}>{initialsOf(name) || "B"}</span>
+          {me.photo || me.avatar ? (
+            <PersonFace person={{ id: "me", name, photo: me.photo, avatar: me.avatar }} size={44} />
+          ) : (
+            <span style={{ fontWeight: 700, fontSize: 13 }}>{initialsOf(name) || "B"}</span>
+          )}
         </Link>
       </header>
 
