@@ -183,6 +183,8 @@ export const peopleStore = createStore<Person[]>("bbd-people", []);
 export const scheduledStore = createStore<ScheduledGift[]>("bbd-scheduled-gifts", []);
 /** Festival and workplace moments the customer follows (occasion slugs). Empty means all of them. */
 export const momentsStore = createStore<string[]>("bbd-moments", []);
+/** Public holidays the customer has switched off. Everything else is on unless they choose otherwise. */
+export const hiddenHolidaysStore = createStore<string[]>("bbd-hidden-holidays", []);
 const uid = (p: string) => `${p}-${Math.random().toString(36).slice(2, 9)}`;
 
 export const getPeople = () => delay(peopleStore.get());

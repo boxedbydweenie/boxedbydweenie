@@ -45,12 +45,75 @@ function AppHome() {
   return <Home name={user.name} />;
 }
 
-/* ---------- 1.1 Splash ---------- */
+/* ---------- 1.1 Welcome ---------- */
+const WORDS = ["date", "birthday", "anniversary", "occasion", "celebration"];
+const FEATURES = [
+  "Never miss a birthday",
+  "Gifts delivered before the day",
+  "Custom cards and messages",
+  "Reminders a fortnight ahead",
+  "Mother's Day, Eid, Christmas and more",
+  "Staff and client gifts",
+  "Invite family to share dates",
+];
+
+/** The word in the headline changes every couple of seconds. Reduced motion keeps "date". */
+function RotatingWord() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % WORDS.length), 2200);
+    return () => window.clearInterval(t);
+  }, []);
+  return (
+    <span
+      style={{ display: "block", height: "1.1em", overflow: "hidden", color: C.gold, position: "relative" }}
+      aria-live="off"
+    >
+      <span key={i} className="a-word" style={{ display: "block" }}>
+        {WORDS[i]}
+      </span>
+    </span>
+  );
+}
+
+function Ticker() {
+  const row = [...FEATURES, ...FEATURES];
+  return (
+    <div
+      aria-label="What the Gift Calendar does"
+      style={{
+        overflow: "hidden",
+        borderTop: "1px solid rgba(255,255,255,.14)",
+        borderBottom: "1px solid rgba(255,255,255,.14)",
+        padding: "11px 0",
+        margin: "0 -24px",
+        WebkitMaskImage: "linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)",
+        maskImage: "linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)",
+      }}
+    >
+      <div className="a-ticker" style={{ display: "flex", width: "max-content", gap: 28 }}>
+        {row.map((f, n) => (
+          <span key={n} style={{ display: "flex", alignItems: "center", gap: 28, fontSize: 13, color: "rgba(255,255,255,.86)", whiteSpace: "nowrap" }}>
+            {f}
+            <span aria-hidden style={{ color: C.gold, fontSize: 11 }}>
+              ✦
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Splash({ from, name }: { from?: string | undefined; name?: string }) {
+  const first = name?.trim().split(/\s+/)[0];
   return (
     <section
-      className="a-pat-green"
+      className="a-pat-green a-drift"
       style={{
+        position: "relative",
+        overflow: "hidden",
         minHeight: "100dvh",
         boxSizing: "border-box",
         color: "#FFFFFF",
@@ -58,146 +121,80 @@ function Splash({ from, name }: { from?: string | undefined; name?: string }) {
         flexDirection: "column",
         alignItems: "center",
         padding:
-          "calc(env(safe-area-inset-top,0px) + 40px) 24px calc(env(safe-area-inset-bottom,0px) + 28px)",
+          "calc(env(safe-area-inset-top,0px) + 28px) 24px calc(env(safe-area-inset-bottom,0px) + 22px)",
       }}
     >
-      <div
-        style={{ width: "100%", maxWidth: 440, flex: 1, display: "flex", flexDirection: "column" }}
-      >
-        <img
-          src="/brand/logo-on-dark.svg"
-          alt="Boxed by Dweenie"
-          style={{ height: 26, width: "auto", alignSelf: "flex-start" }}
-        />
-        {from && (
-          <div
-            style={{
-              marginTop: 22,
-              alignSelf: "flex-start",
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              background: "rgba(255,255,255,.1)",
-              border: "1px solid rgba(255,255,255,.2)",
-              borderRadius: 999,
-              padding: "6px 14px 6px 6px",
-              fontSize: 14,
-            }}
-          >
-            <span
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: "50%",
-                background: C.gold,
-                color: C.nero,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: 700,
-                fontSize: 13,
-              }}
-            >
-              {from.slice(0, 1).toUpperCase()}
-            </span>
-            <span>
-              <strong>{from}</strong> invited you
-            </span>
-          </div>
-        )}
-        <div style={{ display: "flex", justifyContent: "center", marginTop: from ? 26 : 44 }}>
+      <div className="a-glow" aria-hidden />
+      <div className="a-glow a-glow2" aria-hidden />
+      {[8, 22, 38, 61, 78, 90].map((x, n) => (
+        <span key={n} aria-hidden className="a-spark" style={{ left: `${x}%`, animationDelay: `${n * 1.3}s`, animationDuration: `${7 + (n % 3) * 2}s` }} />
+      ))}
+      <div style={{ position: "relative", width: "100%", maxWidth: 440, flex: 1, display: "flex", flexDirection: "column" }}>
+        <img src="/brand/logo-on-dark.svg" alt="Boxed by Dweenie" style={{ height: 26, width: "auto", alignSelf: "flex-start" }} />
+
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", textAlign: "center", padding: "20px 0" }}>
+          {from && (
+            <div style={{ marginBottom: 20, display: "flex", alignItems: "center", gap: 10, background: "rgba(255,255,255,.1)", border: "1px solid rgba(255,255,255,.2)", borderRadius: 999, padding: "6px 14px 6px 6px", fontSize: 14 }}>
+              <span style={{ width: 30, height: 30, borderRadius: "50%", background: C.gold, color: C.nero, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 13 }}>
+                {from.slice(0, 1).toUpperCase()}
+              </span>
+              <span>
+                <strong>{from}</strong> invited you
+              </span>
+            </div>
+          )}
           <img
             className="a-sway"
             src="/brand/bow-gold.svg"
             alt=""
-            style={{
-              width: from ? 140 : 170,
-              height: "auto",
-              filter: "drop-shadow(0 18px 24px rgba(0,0,0,.35))",
-            }}
+            style={{ width: 128, height: "auto", filter: "drop-shadow(0 18px 24px rgba(0,0,0,.35))" }}
           />
+          <h1 className="a-dsp" style={{ fontSize: 44, marginTop: 28, lineHeight: 1.04 }}>
+            Every
+            <RotatingWord />
+            that matters, <span style={{ color: C.gold }}>remembered.</span>
+          </h1>
+          <p style={{ fontSize: 15, lineHeight: 1.6, color: "rgba(255,255,255,.8)", margin: "16px 0 0", maxWidth: 340 }}>
+            {name
+              ? "Your dates, your people and every festive season, all in one place."
+              : from
+                ? `${from} uses the Gift Calendar to remember birthdays and anniversaries, and send a beautiful gift in time. It's free.`
+                : "Birthdays, anniversaries and every festive season, with a gift or a message ready before the day."}
+          </p>
+          {from && (
+            <div style={{ marginTop: 20 }}>
+              <InstallHelp dark />
+            </div>
+          )}
         </div>
-        <h1
-          className="a-dsp"
-          style={{ fontSize: 50, marginTop: from ? 28 : 40, textAlign: "center" }}
-        >
-          Every date that matters, <span style={{ color: C.gold }}>remembered.</span>
-        </h1>
-        <p
-          style={{
-            fontSize: 15,
-            lineHeight: 1.6,
-            color: "rgba(255,255,255,.8)",
-            textAlign: "center",
-            margin: "16px 0 0",
-          }}
-        >
-          {name
-            ? "Your dates, your people and every festive season, all in one place."
-            : from
-              ? `${from} uses the Gift Calendar to remember birthdays and anniversaries, and send a beautiful gift in time. It's free.`
-              : "Birthdays, anniversaries and every festive season, with a box on its way before the day."}
-        </p>
-        {from && (
-          <div style={{ marginTop: 22 }}>
-            <InstallHelp dark />
+
+        <Ticker />
+
+        <div style={{ marginTop: 20 }}>
+          {name ? (
+            <>
+              <div style={{ textAlign: "center", fontSize: 15, color: "rgba(255,255,255,.8)" }}>Welcome back, {first}</div>
+              <button type="button" className="a-abtn a-lg a-gold" style={{ marginTop: 12 }} onClick={enterApp}>
+                Open my calendar
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/app/signin" search={{ mode: "up" }} className="a-abtn a-lg a-gold">
+                Create my calendar
+              </Link>
+              <Link to="/app/signin" search={{ mode: "in" }} className="a-abtn a-lg a-white-line" style={{ marginTop: 10 }}>
+                I already have an account
+              </Link>
+              <Link to="/app/shop" style={{ display: "block", textAlign: "center", fontSize: 14, fontWeight: 600, marginTop: 14, color: "#FFFFFF", textDecoration: "underline" }}>
+                Just browsing? Visit the shop
+              </Link>
+            </>
+          )}
+          <div className="a-dsp" style={{ textAlign: "center", fontSize: 17, color: C.gold, marginTop: 16 }}>
+            We exist for the love of gifting.
           </div>
-        )}
-        <div style={{ flex: 1, minHeight: 28 }} />
-        {name ? (
-          <>
-            <div style={{ textAlign: "center", fontSize: 15, color: "rgba(255,255,255,.8)" }}>
-              Welcome back, {name.trim().split(/\s+/)[0]}
-            </div>
-            <button
-              type="button"
-              className="a-abtn a-lg a-gold"
-              style={{ marginTop: 14 }}
-              onClick={enterApp}
-            >
-              Open my calendar
-            </button>
-            <div
-              className="a-dsp"
-              style={{ textAlign: "center", fontSize: 18, color: C.gold, marginTop: 22 }}
-            >
-              We exist for the love of gifting.
-            </div>
-          </>
-        ) : (
-          <>
-            <Link to="/app/signin" search={{ mode: "up" }} className="a-abtn a-lg a-gold">
-              Create my calendar
-            </Link>
-            <Link
-              to="/app/signin"
-              search={{ mode: "in" }}
-              className="a-abtn a-lg a-white-line"
-              style={{ marginTop: 10 }}
-            >
-              I already have an account
-            </Link>
-            <Link
-              to="/app/shop"
-              style={{
-                textAlign: "center",
-                fontSize: 14,
-                fontWeight: 600,
-                marginTop: 16,
-                color: "#FFFFFF",
-                textDecoration: "underline",
-              }}
-            >
-              Just browsing? Visit the shop
-            </Link>
-            <div
-              className="a-dsp"
-              style={{ textAlign: "center", fontSize: 18, color: C.gold, marginTop: 18 }}
-            >
-              We exist for the love of gifting.
-            </div>
-          </>
-        )}
+        </div>
       </div>
     </section>
   );

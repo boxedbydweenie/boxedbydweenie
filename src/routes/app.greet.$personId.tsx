@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { z } from "zod";
 import { usePeople } from "@/hooks/use-calendar";
-import { nextDateFor } from "@/services/calendar";
+import { nextDateFor, todayIso } from "@/services/calendar";
 import {
   BackButton,
   C,
+  PAGE_BG,
   IconCheck,
   IconGift,
   avatarColour,
@@ -15,6 +16,7 @@ import {
   occasionTitle,
 } from "@/components/app/kit";
 import { planKey, setPlan, usePlans } from "@/components/app/plans";
+import { CardMaker } from "@/components/app/CardMaker";
 
 /**
  * How to mark someone's day: a gift, a message in your own words, or no gift this time.
@@ -23,22 +25,32 @@ import { planKey, setPlan, usePlans } from "@/components/app/plans";
  */
 export const Route = createFileRoute("/app/greet/$personId")({
   validateSearch: z.object({
-    mode: z.enum(["gift", "message", "none"]).optional().catch(undefined),
+    mode: z.enum(["gift", "message", "card", "none"]).optional().catch(undefined),
+    /** A shared day (Mother's Day, Eid…) rather than one of this person's own dates. */
+    day: z.string().max(10).optional().catch(undefined),
+    dayName: z.string().max(60).optional().catch(undefined),
   }),
   component: GreetScreen,
 });
 
-type Mode = "gift" | "message" | "none";
+type Mode = "gift" | "message" | "card" | "none";
 type Phase = "choose" | "sent" | "noted";
 
 function GreetScreen() {
   const { personId } = Route.useParams();
-  const { mode: initial } = Route.useSearch();
+  const { mode: initial, day, dayName } = Route.useSearch();
   const navigate = useNavigate();
   const router = useRouter();
   const person = usePeople().find((p) => p.id === personId);
   const plans = usePlans();
-  const next = person ? nextDateFor(person) : null;
+  const own = person ? nextDateFor(person) : null;
+  const next =
+    person && dayName
+      ? {
+          on: day ?? todayIso(),
+          date: { id: "day", personId: person.id, type: "custom" as const, label: dayName, day: 1, month: 1 },
+        }
+      : own;
   const key = next ? planKey(personId, next.on) : "";
   const [mode, setMode] = useState<Mode>(initial ?? "message");
   const [phase, setPhase] = useState<Phase>(() =>
@@ -180,6 +192,17 @@ function GreetScreen() {
       icon: (
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 5.5h16v10H9l-5 4z" />
+        </svg>
+      ),
+    },
+    {
+      key: "card",
+      label: "Make a card",
+      sub: "Pick a design, add your words, share it",
+      icon: (
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="5" y="3.5" width="14" height="17" rx="2" />
+          <path d="M12 9.5c-1.2-1.8-3.6-.8-3.1 1 .4 1.4 3.1 3 3.1 3s2.7-1.6 3.1-3c.5-1.8-1.9-2.8-3.1-1z" />
         </svg>
       ),
     },
@@ -403,6 +426,23 @@ function GreetScreen() {
         </div>
       )}
 
+      {mode === "card" && (
+        <div style={{ marginTop: 22 }}>
+          <label htmlFor="card-text" style={{ display: "block", fontSize: 14, fontWeight: 600 }}>
+            Words for {first}&rsquo;s card
+          </label>
+          <textarea
+            id="card-text"
+            value={text}
+            onChange={(e) => setText(e.target.value.slice(0, 220))}
+            rows={3}
+            placeholder={`Dear ${first}, …`}
+            style={{ width: "100%", boxSizing: "border-box", border: `1.5px solid ${C.line}`, borderRadius: 18, padding: 14, fontSize: 16, lineHeight: 1.5, fontFamily: "inherit", resize: "vertical", background: "#FFFFFF", color: C.nero, margin: "8px 0 16px" }}
+          />
+          <CardMaker headline={happy} text={text} first={first} onShared={markSent} />
+        </div>
+      )}
+
       {mode === "none" && (
         <div style={{ marginTop: 22 }}>
           <p style={{ margin: 0, fontSize: 14, color: C.muted, lineHeight: 1.6 }}>
@@ -427,13 +467,13 @@ function GreetScreen() {
 
 function Shell({ onBack, eyebrow, children }: { onBack: () => void; eyebrow: string; children: ReactNode }) {
   return (
-    <div style={{ background: "#FFFFFF", minHeight: "100dvh", padding: "0 20px calc(env(safe-area-inset-bottom,0px) + 32px)" }}>
+    <div style={{ background: PAGE_BG, minHeight: "100dvh", padding: "0 20px calc(env(safe-area-inset-bottom,0px) + 32px)" }}>
       <div
         style={{
           position: "sticky",
           top: 0,
           zIndex: 10,
-          background: "#FFFFFF",
+          background: PAGE_BG,
           display: "flex",
           alignItems: "center",
           gap: 12,

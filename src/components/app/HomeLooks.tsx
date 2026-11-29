@@ -237,13 +237,25 @@ function Hero({ item }: { item: UpcomingItem }) {
         className="a-dsp"
         style={{ fontSize: 33, color: C.plum, marginTop: 16, lineHeight: 1.08 }}
       >
-        {today ? happyOf(item) : titleOf(item)}
+        {isPerson ? (
+          <Link to="/app/day/$personId" params={{ personId: item.personId! }} style={{ color: "inherit" }}>
+            {today ? happyOf(item) : titleOf(item)}
+          </Link>
+        ) : today ? (
+          happyOf(item)
+        ) : (
+          titleOf(item)
+        )}
       </h2>
       <p style={{ margin: "8px 0 0", fontSize: 14, color: C.muted }}>
         {longDate(item.date)}
-        {!today && item.orderBy && !item.sorted && item.orderBy > todayIso()
-          ? ` · order by ${shortDate(item.orderBy)}`
-          : ""}
+        {!plan && !item.sorted && !today && s.label === "Order today" ? (
+          <strong style={{ color: C.oxblood, fontWeight: 700 }}> · Order today for delivery</strong>
+        ) : !today && item.orderBy && !item.sorted && item.orderBy > todayIso() ? (
+          ` · order by ${shortDate(item.orderBy)}`
+        ) : (
+          ""
+        )}
       </p>
 
       <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 12, minHeight: 26, flexWrap: "wrap" }}>
@@ -269,14 +281,9 @@ function Hero({ item }: { item: UpcomingItem }) {
             Gift sorted
           </span>
         )}
-        {!plan && !item.sorted && !today && s.label === "Order today" && (
-          <span className="a-pill" style={{ background: C.oxblood, color: "#FFFFFF" }}>
-            Order today for delivery
-          </span>
-        )}
       </div>
 
-      <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ marginTop: 18, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
         {isPerson ? (
           today ? (
             <>
@@ -289,44 +296,23 @@ function Hero({ item }: { item: UpcomingItem }) {
               >
                 <IconMessage /> Write {who} a message
               </Link>
-              <div style={{ display: "flex", gap: 10 }}>
-                <Link to="/app/vouchers" search={{ for: item.personId! }} className="a-abtn" style={quietBtn}>
-                  <IconGift style={{ width: 18, height: 18 }} /> Send a voucher
-                </Link>
-                <Link to="/app/shop" search={{ for: item.personId! }} className="a-abtn" style={quietBtn}>
-                  Same-day gifts
-                </Link>
-              </div>
+              <Link to="/app/shop" search={{ for: item.personId! }} style={softLink}>
+                Send a same-day gift instead
+              </Link>
             </>
           ) : (
             <>
               <Link to="/app/shop" search={{ for: item.personId! }} className="a-abtn a-lg" style={primaryBtn}>
                 Choose a gift for {who}
               </Link>
-              <div style={{ display: "flex", gap: 10 }}>
-                <Link
-                  to="/app/greet/$personId"
-                  params={{ personId: item.personId! }}
-                  search={{ mode: "message" }}
-                  className="a-abtn"
-                  style={quietBtn}
-                >
-                  <IconMessage /> Write a message
-                </Link>
-                <Link to="/app/vouchers" search={{ for: item.personId! }} className="a-abtn" style={quietBtn}>
-                  <IconGift style={{ width: 18, height: 18 }} /> Send a voucher
-                </Link>
-              </div>
-              {plan !== "none" && (
-                <Link
-                  to="/app/greet/$personId"
-                  params={{ personId: item.personId! }}
-                  search={{ mode: "none" }}
-                  style={{ fontSize: 13, color: C.muted, padding: "6px 0", textDecoration: "underline", textUnderlineOffset: 3 }}
-                >
-                  Not sending a gift this time
-                </Link>
-              )}
+              <Link
+                to="/app/greet/$personId"
+                params={{ personId: item.personId! }}
+                search={{ mode: "message" }}
+                style={softLink}
+              >
+                Write a message instead
+              </Link>
             </>
           )
         ) : (
@@ -334,8 +320,8 @@ function Hero({ item }: { item: UpcomingItem }) {
             <Link to="/app/shop" search={occ ? { occasion: occ } : {}} className="a-abtn a-lg" style={primaryBtn}>
               See gift ideas
             </Link>
-            <Link to="/app/vouchers" className="a-abtn" style={quietBtn}>
-              <IconGift style={{ width: 18, height: 18 }} /> Send a voucher
+            <Link to="/app/vouchers" style={softLink}>
+              Send a voucher instead
             </Link>
           </>
         )}
@@ -353,16 +339,12 @@ const primaryBtn: CSSProperties = {
   fontSize: 15,
   boxShadow: "0 12px 24px -14px rgba(57,36,63,.75)",
 };
-const quietBtn: CSSProperties = {
-  flex: 1,
-  minWidth: 0,
-  background: "#FFFFFF",
-  color: C.plum,
-  border: `1.5px solid ${C.line}`,
-  borderRadius: 14,
-  minHeight: 46,
+const softLink: CSSProperties = {
   fontSize: 13.5,
-  padding: "0 10px",
+  color: C.muted,
+  padding: "8px 12px",
+  textDecoration: "underline",
+  textUnderlineOffset: 3,
 };
 
 /**
@@ -494,16 +476,7 @@ function ComingUp({ items, people }: { items: UpcomingItem[]; people: Person[] }
   const otherLabel = follow.length ? "Other events" : "Events and holidays";
 
   return (
-    <section style={{ marginTop: 40 }}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-        <h2 className="a-dsp" style={{ fontSize: 26, color: C.plum }}>
-          Coming up
-        </h2>
-        <Link to="/app/calendar" style={{ fontSize: 13, fontWeight: 600, color: C.plum }}>
-          Full calendar
-        </Link>
-      </div>
-
+    <section style={{ marginTop: 24 }}>
       {personRows.length > 0 && (
         <Group label="People" count={personRows.length} more={personRows.length - 4}>
           {personRows.slice(0, 4).map(({ person, list }) => (
@@ -577,7 +550,7 @@ function PersonRow({ person, list }: { person: Person; list: UpcomingItem[] }) {
   const soon = list[0]!;
   const s = status(soon);
   return (
-    <Link to="/app/people/$personId" params={{ personId: person.id }} style={rowStyle}>
+    <Link to="/app/day/$personId" params={{ personId: person.id }} style={rowStyle}>
       <Avatar person={person} size={44} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <strong style={{ display: "block", fontSize: 15, fontWeight: 600, overflowWrap: "anywhere" }}>{person.name}</strong>

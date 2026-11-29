@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode, type SVGProps } from "react";
 import type { OccasionInstance, Person, ScheduledGift } from "@/types/calendar";
-import { addDays, daysUntil, nextOccurrence, todayIso } from "@/services/calendar";
+import { addDays, daysUntil, hiddenHolidaysStore, nextOccurrence, todayIso } from "@/services/calendar";
 import { createStore } from "@/lib/store";
 
 /**
@@ -24,7 +24,7 @@ export const C = {
 } as const;
 
 /** One solid, very light gold for the whole app: no fades between sections. */
-export const PAGE_BG = "#FFFFFF";
+export const PAGE_BG = "#FDF9F0";
 
 /** Reminder lead time used as the default when adding someone new (days). */
 export const defaultLeadStore = createStore<number>("bbd-default-lead", 14);
@@ -70,6 +70,26 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
 .a-skel{background:linear-gradient(90deg,#EFE6D2 25%,#FBF7EC 50%,#EFE6D2 75%);background-size:200% 100%;animation:a-shimmer 1.3s ease-in-out infinite}
 @keyframes a-shimmer{to{background-position:-200% 0}}
 .a-hscroll>*{scroll-snap-align:start}
+.a-chiprow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -22px;padding:2px 22px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.a-chiprow::-webkit-scrollbar{display:none}
+.a-chiprow>*{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
+.a-day{position:relative;display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid ${C.line};border-radius:18px;padding:14px 16px;color:${C.nero};transition:transform .15s ease,box-shadow .15s ease}
+.a-day:active{transform:scale(.985)}
+.bbd-app .a-day-hero,.bbd-app .a-day-hero strong,.bbd-app .a-day-hero span{color:#fff}.a-day-hero{background:${C.plum};border-color:${C.plum};box-shadow:0 14px 26px -16px rgba(57,36,63,.8)}
+.a-day-off{opacity:.5}
+.bbd-app .a-day-hero .a-day-ic{color:#E7B93B}
+.a-day-ic{width:42px;height:42px;border-radius:12px;flex-shrink:0;background:#F6F2EA;color:${C.plum};display:flex;align-items:center;justify-content:center}
+@keyframes a-drift{to{background-position:380px 380px}}
+.a-drift{animation:a-drift 70s linear infinite}
+.a-glow{position:absolute;width:420px;height:420px;border-radius:50%;left:50%;top:6%;margin-left:-210px;background:radial-gradient(circle,rgba(232,185,60,.28),transparent 66%);animation:a-breathe 6s ease-in-out infinite;pointer-events:none}
+.a-glow2{top:auto;bottom:4%;left:20%;width:340px;height:340px;background:radial-gradient(circle,rgba(232,185,60,.16),transparent 66%);animation-delay:-3s}
+@keyframes a-breathe{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+.a-spark{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:#E8B93C;opacity:0;animation:a-rise 8s linear infinite;pointer-events:none}
+@keyframes a-rise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-92dvh);opacity:0}}
+@keyframes a-word{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+.a-word{animation:a-word .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes a-tick{to{transform:translateX(-50%)}}
+.a-ticker{animation:a-tick 34s linear infinite}
 @keyframes bbd-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .a-sway{animation:bbd-sway 5s ease-in-out infinite;transform-origin:50% 40%}
 
@@ -98,7 +118,7 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
 .bbd-app .a-hero-disc svg{width:30px!important;height:30px!important;stroke:${C.nero}}
 .bbd-app .a-tab-hero[aria-current=page] .a-hero-disc{transform:translateY(-2px);box-shadow:0 0 0 5px ${C.plum},0 0 0 9px rgba(231,185,59,.32),0 16px 26px -8px rgba(0,0,0,.6)}
 .a-badge{position:absolute;top:6px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:${C.coral};color:${C.nero};font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;border:2px solid ${C.plum}}
-.a-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent}
+.a-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;min-height:60px;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:rgba(253,249,240,.94);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent}
 .a-col{width:100%;max-width:600px;margin:0 auto;box-sizing:border-box}
 .a-wide{width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box}
 .a-grid-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
@@ -118,7 +138,7 @@ html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-
   .a-bleed{margin:24px 0 0;border-radius:24px;padding:28px 30px}
   .a-topbar{padding-left:40px;padding-right:40px}
 }
-@media (prefers-reduced-motion:reduce){.a-sway,.a-screen,.a-skel{animation:none}.a-abtn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.a-sway,.a-screen,.a-skel,.a-drift,.a-glow,.a-spark,.a-word,.a-ticker{animation:none}.a-spark{display:none}.a-abtn:active{transform:none}}
 `;
 
 /** Phones and small tablets: show the app at 75% scale, like a native app. Laptops stay at 100%. */
@@ -395,15 +415,17 @@ export function status(i: UpcomingItem, from = todayIso()) {
 
 /** Keep only the festivals the customer follows. No choice yet means all of them. */
 export function followed(festivals: OccasionInstance[], moments: string[]) {
-  // Public holidays always show; other moments follow the customer's choice (none chosen = all of them).
+  // Public holidays show unless switched off; other moments follow the customer's choice (none chosen = all of them).
+  const hidden = hiddenHolidaysStore.get();
+  const base = festivals.filter((f) => !(f.occasion.publicHoliday && hidden.includes(f.occasion.slug)));
   return moments.length
-    ? festivals.filter(
+    ? base.filter(
         (f) =>
           f.occasion.publicHoliday ||
           f.occasion.slug.startsWith("mine-") ||
           moments.includes(f.occasion.slug),
       )
-    : festivals;
+    : base;
 }
 
 export function BackButton({ onClick, label = "Back" }: { onClick: () => void; label?: string }) {
@@ -558,6 +580,15 @@ export function StepHeader({
         ))}
       </div>
     </>
+  );
+}
+
+/** Options in one swipeable row, so a long list never stacks into several rows. */
+export function ChipRow({ children, label }: { children: ReactNode; label?: string }) {
+  return (
+    <div className="a-chiprow" role="group" aria-label={label}>
+      {children}
+    </div>
   );
 }
 

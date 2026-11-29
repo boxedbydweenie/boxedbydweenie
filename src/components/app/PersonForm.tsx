@@ -11,6 +11,7 @@ import { addPerson, nextOccurrence, todayIso, updatePerson } from "@/services/ca
 import type { Person, PersonalDate, PersonalDateType, Relationship } from "@/types/calendar";
 import {
   C,
+  ChipRow,
   LEAD_CHOICES,
   NativeDate,
   chip,
@@ -386,7 +387,7 @@ export function PersonForm({
       </div>
 
       <Section title="They are your">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <ChipRow>
           {RELS.map(([l]) => (
             <button
               key={l}
@@ -398,7 +399,7 @@ export function PersonForm({
               {l}
             </button>
           ))}
-        </div>
+        </ChipRow>
       </Section>
     </>
   );
@@ -734,7 +735,7 @@ function OccasionEditor({
           })}
         </div>
         {draft.kind === "anniversary" && (
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <ChipRow>
             {SUBS.map(([s, l]) => (
               <button
                 key={s}
@@ -746,7 +747,7 @@ function OccasionEditor({
                 {l}
               </button>
             ))}
-          </div>
+          </ChipRow>
         )}
         {(draft.kind === "other" || (draft.kind === "anniversary" && draft.sub === "else")) && (
           <input
@@ -819,7 +820,7 @@ function OccasionEditor({
       </Section>
 
       <Section title="Remind me" hint="We email you on each of these days, so there's time to order and deliver.">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <ChipRow>
           {LEAD_CHOICES.map(([d, l]) => (
             <button
               key={d}
@@ -881,7 +882,7 @@ function OccasionEditor({
               + Other
             </button>
           )}
-        </div>
+        </ChipRow>
         <div style={{ fontSize: 12, color: C.muted }}>
           {draft.leads.length
             ? `We'll email you ${[...draft.leads]

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { customMomentsStore, momentsStore, peopleStore, scheduledStore } from "@/services/calendar";
+import { customMomentsStore, hiddenHolidaysStore, momentsStore, peopleStore, scheduledStore } from "@/services/calendar";
 
 export const usePeople = () =>
   useSyncExternalStore(peopleStore.subscribe, peopleStore.get, peopleStore.server);
@@ -14,4 +14,11 @@ export const useCustomMoments = () =>
     customMomentsStore.subscribe,
     customMomentsStore.get,
     customMomentsStore.server,
+  );
+
+export const useHiddenHolidays = () =>
+  useSyncExternalStore(
+    hiddenHolidaysStore.subscribe,
+    hiddenHolidaysStore.get,
+    hiddenHolidaysStore.server,
   );

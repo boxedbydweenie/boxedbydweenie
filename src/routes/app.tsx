@@ -34,7 +34,7 @@ export const Route = createFileRoute("/app")({
           "Every date that matters, remembered. Birthdays, anniversaries and festive gifts, with reminders in good time.",
       },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#FFFFFF" },
+      { name: "theme-color", content: "#FDF9F0" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/app")({
     ],
     links: [
       { rel: "manifest", href: "/app/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/app/icon-192.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
     scripts: [{ children: VIEWPORT_SCRIPT }],
   }),

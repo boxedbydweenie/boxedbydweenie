@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { OCCASIONS } from "@/data/occasions";
 import { customerClient } from "@/lib/supabase";
 import { useCustomMoments, useMoments, usePeople, useScheduledGifts } from "@/hooks/use-calendar";
+import { hiddenHolidaysStore } from "@/services/calendar";
 import { useUser } from "@/hooks/use-shop";
 import {
   addCustomMoment,
@@ -17,6 +18,7 @@ import {
 import type { OccasionInstance, PersonalDateType } from "@/types/calendar";
 import {
   C,
+  ChipRow,
   IconCheck,
   NativeDate,
   StepHeader,
@@ -407,13 +409,13 @@ function Moments({
 }) {
   const saved = useMoments();
   const own = useCustomMoments();
-  const navigate = useNavigate();
   const [on, setOn] = useState<Set<string>>(() => new Set(saved.length ? saved : DEFAULT_MOMENTS));
+  const [off, setOff] = useState<Set<string>>(() => new Set(hiddenHolidaysStore.get()));
   const dated = OCCASIONS.filter(
     (o) => !["work-anniversaries", "new-starter-onboarding"].includes(o.slug),
   );
   const toggle = (slug: string) =>
-    setOn((s) => {
+    (dated.find((o) => o.slug === slug)?.publicHoliday ? setOff : setOn)((s) => {
       const n = new Set(s);
       if (n.has(slug)) n.delete(slug);
       else n.add(slug);
@@ -427,7 +429,7 @@ function Moments({
       </h1>
       <p style={{ fontSize: 14, lineHeight: 1.55, color: C.muted, margin: "8px 0 0" }}>
         We&rsquo;ll add each one with an order-by date, so the box always arrives on time. Public
-        holidays (marked PH) are always on your calendar: tap one to learn what it&rsquo;s about.
+        holidays are marked PH. Tap any moment to switch it on or off, and swipe sideways for more.
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: 18, marginTop: 20 }}>
         {GROUPS.map(([cat, name]) => {
@@ -436,25 +438,15 @@ function Moments({
           return (
             <div key={cat} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div className="a-eye">{name}</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <ChipRow label={name}>
                 {items.map((o) => {
-                  const isOn = Boolean(o.publicHoliday) || on.has(o.slug);
+                  const isOn = o.publicHoliday ? !off.has(o.slug) : on.has(o.slug);
                   return (
                     <button
                       key={o.slug}
                       type="button"
                       aria-pressed={isOn}
-                      title={
-                        o.publicHoliday
-                          ? "Public holiday, always on your calendar. Tap to learn more."
-                          : undefined
-                      }
-                      onClick={() =>
-                        o.publicHoliday
-                          ? (momentsStore.set([...on]),
-                            void navigate({ to: "/app/occasion/$slug", params: { slug: o.slug } }))
-                          : toggle(o.slug)
-                      }
+                      onClick={() => toggle(o.slug)}
                       style={{ ...chip(isOn), cursor: "pointer" }}
                     >
                       {isOn && (
@@ -479,7 +471,7 @@ function Moments({
                     </button>
                   );
                 })}
-              </div>
+              </ChipRow>
             </div>
           );
         })}
@@ -511,7 +503,7 @@ function Moments({
             flexShrink: 0,
           }}
         >
-          {new Set([...on, ...dated.filter((o) => o.publicHoliday).map((o) => o.slug)]).size +
+          {new Set([...on, ...dated.filter((o) => o.publicHoliday && !off.has(o.slug)).map((o) => o.slug)]).size +
             own.length}
         </span>
         moments on your calendar. Change them any time.
@@ -521,6 +513,7 @@ function Moments({
         className="a-abtn a-lg a-ink"
         onClick={() => {
           momentsStore.set([...on]);
+          hiddenHolidaysStore.set([...off]);
           onDone();
         }}
       >
@@ -559,7 +552,7 @@ function OwnMoments() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div className="a-eye">Your own</div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      <ChipRow label="Your own moments">
         {own.map((m) => (
           <span key={m.id} style={{ ...chip(true), cursor: "default", paddingRight: 6 }}>
             <IconCheck style={{ width: 16, height: 16, stroke: C.gold, strokeWidth: 2.6 }} />
@@ -594,7 +587,7 @@ function OwnMoments() {
             + Add your own
           </button>
         )}
-      </div>
+      </ChipRow>
       {open && (
         <div
           style={{
