@@ -29,19 +29,41 @@ export const Route = createFileRoute("/app/greet/$personId")({
     /** A shared day (Mother's Day, Eid…) rather than one of this person's own dates. */
     day: z.string().max(10).optional().catch(undefined),
     dayName: z.string().max(60).optional().catch(undefined),
+    /** Other people still to do after this one, as ids joined by commas (several recipients). */
+    queue: z.string().max(600).optional().catch(undefined),
+    /** Start from the words just written for the previous person. */
+    carry: z.boolean().optional().catch(undefined),
   }),
-  component: GreetScreen,
+  component: GreetKeyed,
 });
+
+/** A fresh screen for each person, so nothing from the last one lingers. */
+function GreetKeyed() {
+  const { personId } = Route.useParams();
+  return <GreetScreen key={personId} />;
+}
+
+const CARRY = "bbd-greet-carry";
+const readCarry = (): { text: string; first: string } | null => {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(CARRY) ?? "null");
+    return v && typeof v.text === "string" && typeof v.first === "string" ? v : null;
+  } catch {
+    return null;
+  }
+};
 
 type Mode = "gift" | "message" | "card" | "none";
 type Phase = "choose" | "sent" | "noted";
 
 function GreetScreen() {
   const { personId } = Route.useParams();
-  const { mode: initial, day, dayName } = Route.useSearch();
+  const { mode: initial, day, dayName, queue, carry } = Route.useSearch();
+  const rest = (queue ?? "").split(",").filter(Boolean);
   const navigate = useNavigate();
   const router = useRouter();
-  const person = usePeople().find((p) => p.id === personId);
+  const people = usePeople();
+  const person = people.find((p) => p.id === personId);
   const plans = usePlans();
   const own = person ? nextDateFor(person) : null;
   const next =
@@ -57,6 +79,7 @@ function GreetScreen() {
     key && plans[key] === "none" && initial === "none" ? "noted" : "choose",
   );
   const [text, setText] = useState("");
+  const carried = useRef(false);
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
   const boxRef = useRef<HTMLTextAreaElement>(null);
@@ -81,6 +104,12 @@ function GreetScreen() {
   }
 
   const first = person.name.trim().split(/\s+/)[0] ?? "";
+  if (carry && !carried.current) {
+    carried.current = true;
+    const c = readCarry();
+    if (c && !text) setText(c.first ? c.text.split(c.first).join(first) : c.text);
+  }
+  const nextPerson = people.find((p) => p.id === rest[0]);
   const title = occasionTitle(next.date.label, next.date.type, next.date.year, next.on);
   const happy = `${celebrationLine(title)}, ${first}`;
   const starters = [
@@ -91,6 +120,11 @@ function GreetScreen() {
   const msg = text.trim();
 
   const markSent = () => {
+    try {
+      sessionStorage.setItem(CARRY, JSON.stringify({ text, first }));
+    } catch {
+      /* private mode: the next person simply starts empty */
+    }
     setPlan(key, "message");
     setPhase("sent");
   };
@@ -145,8 +179,27 @@ function GreetScreen() {
               : `Your reminders for ${first} stay on, so the day won't slip past. You can change your mind any time.`}
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 28 }}>
-            <Link to="/app" className="a-abtn a-lg" style={primary}>
-              Back to Home
+            {sent && nextPerson && (
+              <Link
+                to="/app/greet/$personId"
+                params={{ personId: nextPerson.id }}
+                search={{
+                  mode: mode === "card" ? "card" : "message",
+                  carry: true,
+                  ...(day ? { day } : {}),
+                  ...(dayName ? { dayName } : {}),
+                  ...(rest.length > 1 ? { queue: rest.slice(1).join(",") } : {}),
+                }}
+                replace
+                className="a-abtn a-lg"
+                style={primary}
+              >
+                Next: {nextPerson.name.split(" ")[0]}
+                {rest.length > 1 ? ` (${rest.length} left)` : ""}
+              </Link>
+            )}
+            <Link to="/app" className="a-abtn a-lg" style={sent && nextPerson ? quiet : primary}>
+              {sent && nextPerson ? "Stop here" : "Back to Home"}
             </Link>
             {sent ? (
               <Link to="/app/shop" search={{ for: personId }} className="a-abtn a-lg" style={quiet}>

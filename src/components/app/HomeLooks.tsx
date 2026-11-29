@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { toast } from "sonner";
+import { enablePush } from "@/services/push";
 import { Link } from "@tanstack/react-router";
 import { OCCASIONS } from "@/data/occasions";
 import { PRODUCTS } from "@/data/products";
@@ -990,9 +992,10 @@ function SetupCard() {
   const ask = () => {
     if (perm === "unsupported") return setHelp((h) => !h);
     if (perm === "default")
-      void Notification.requestPermission().then((r) => {
-        setPerm(r);
+      void enablePush().then((r) => {
+        setPerm(typeof Notification !== "undefined" ? Notification.permission : "denied");
         if (r === "granted") markTodoDone("notify");
+        else if (r === "error") toast.error("We couldn't switch reminders on. Please try again in a moment.");
       });
   };
   const install = () => {
