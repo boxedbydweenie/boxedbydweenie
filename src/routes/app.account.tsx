@@ -3,7 +3,8 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { toast } from "sonner";
 import { useMe, useMoments, usePeople, useScheduledGifts } from "@/hooks/use-calendar";
 import { useOrders, useRecipients, useUser } from "@/hooks/use-shop";
-import { meStore, signOut } from "@/services/account";
+import { meStore, signOut, updateDetails } from "@/services/account";
+import type { AccountUser } from "@/types/shop";
 import { PersonFace, PicturePicker } from "@/components/app/PersonFace";
 import { updatePerson } from "@/services/calendar";
 import { callAccount } from "@/lib/api";
@@ -259,6 +260,11 @@ function AppAccount() {
       </div>
 
       <div className="a-eye" style={{ padding: "0 4px" }}>
+        Your details
+      </div>
+      <Details user={user} />
+
+      <div className="a-eye" style={{ padding: "0 4px" }}>
         Reminders
       </div>
       <div style={grp}>
@@ -498,3 +504,109 @@ const Chevron = () => (
     <path d="m9 5 7 7-7 7" />
   </svg>
 );
+
+/** Phone and (for company accounts) company, role and department. Collapsed to one line until opened. */
+function Details({ user }: { user: AccountUser }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [entity, setEntity] = useState<"individual" | "corporate">(user.entity ?? "individual");
+  const summary = [
+    user.entity === "corporate" ? [user.role, user.company].filter(Boolean).join(", ") || "Company account" : "Personal account",
+    user.phone || "No phone number",
+  ].join(" · ");
+
+  const save = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const v = (k: string) => String(f.get(k) ?? "").trim();
+    const phone = v("phone").replace(/[^\d+ ]/g, "");
+    const digits = phone.replace(/\D/g, "").length;
+    if (phone && (digits < 10 || digits > 15)) {
+      toast.error("Check the phone number, or leave it empty.");
+      return;
+    }
+    if (entity === "corporate" && (!v("company") || !v("role"))) {
+      toast.error("Add your company name and your role.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await updateDetails({ ...user, phone, entity, company: v("company"), role: v("role"), department: v("department") });
+      toast.success("Details saved");
+      setOpen(false);
+    } catch (x) {
+      toast.error(x instanceof Error ? x.message : "We could not save your details.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!open)
+    return (
+      <div style={grp}>
+        <Row as="button" type="button" onClick={() => setOpen(true)} style={{ borderTop: 0 }}>
+          <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+            <span style={{ display: "block" }}>{user.entity === "corporate" ? "Company account" : "Personal account"}</span>
+            <span style={{ ...val, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{summary}</span>
+          </span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: C.plum }}>Edit</span>
+        </Row>
+      </div>
+    );
+
+  const field = { width: "100%", boxSizing: "border-box", height: 48, border: `1.5px solid ${C.line}`, borderRadius: 12, background: "#FFFFFF", padding: "0 12px", font: "400 15px 'Parkinsans','Segoe UI',system-ui,sans-serif", color: C.nero } as const;
+  const label = { display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 } as const;
+  return (
+    <form onSubmit={save} style={{ ...grp, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div role="radiogroup" aria-label="I'm gifting for" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+        {(
+          [
+            ["individual", "Myself"],
+            ["corporate", "My company"],
+          ] as const
+        ).map(([id, text]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={entity === id}
+            onClick={() => setEntity(id)}
+            style={{ minHeight: 44, borderRadius: 12, border: `1.5px solid ${entity === id ? C.plum : C.line}`, background: entity === id ? C.plum : "#FFFFFF", color: entity === id ? "#FFFFFF" : C.nero, fontWeight: 600, fontSize: 14, fontFamily: "inherit", cursor: "pointer" }}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+      {entity === "corporate" && (
+        <>
+          <div>
+            <label htmlFor="d-company" style={label}>Company name</label>
+            <input id="d-company" name="company" defaultValue={user.company ?? ""} autoComplete="organization" required style={field} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <div>
+              <label htmlFor="d-role" style={label}>Your role</label>
+              <input id="d-role" name="role" defaultValue={user.role ?? ""} autoComplete="organization-title" required style={field} />
+            </div>
+            <div>
+              <label htmlFor="d-dept" style={label}>Department</label>
+              <input id="d-dept" name="department" defaultValue={user.department ?? ""} placeholder="Optional" style={field} />
+            </div>
+          </div>
+        </>
+      )}
+      <div>
+        <label htmlFor="d-phone" style={label}>Phone number</label>
+        <input id="d-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={user.phone} placeholder="0803 123 4567" style={field} />
+      </div>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button type="button" className="a-abtn" onClick={() => setOpen(false)} style={{ flex: 1, background: "#FFFFFF", border: `1.5px solid ${C.line}`, color: C.nero }}>
+          Cancel
+        </button>
+        <button type="submit" className="a-abtn a-ink" disabled={busy} style={{ flex: 1, opacity: busy ? 0.6 : 1 }}>
+          {busy ? "Saving…" : "Save"}
+        </button>
+      </div>
+    </form>
+  );
+}

@@ -67,7 +67,7 @@ const OPEN =
   /^\/app(\/signin|\/reset|\/shop(\/.*)?|\/bag|\/checkout|\/order\/.*|\/occasion\/.*|\/add\/.*)?$/;
 /** Screens laid out as one centred column on laptops. */
 const NARROW =
-  /^\/app\/(people|send|vouchers|account|welcome|signin|reset|bag|checkout|orders|order|invite|occasion|add|share|greet)/;
+  /^\/app\/(plan|people|send|vouchers|account|welcome|signin|reset|bag|checkout|orders|order|invite|occasion|add|share|greet)/;
 /** Focused, full-screen steps: no tab bar. */
 const FOCUSED = /^\/app\/(signin|reset|welcome|send|checkout|add|greet)/;
 

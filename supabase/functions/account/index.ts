@@ -1,5 +1,6 @@
 // Account API for boxedbydweenie.com
-// POST { action: "signup", email, password, name, phone }  -> creates a confirmed customer account (the browser then signs in)
+// POST { action: "signup", email, password, name, phone, lastName?, entity?, company?, department?, role? }
+//                                                          -> creates a confirmed customer account (the browser then signs in)
 // POST { action: "subscribe", email }                      -> newsletter sign-up
 // POST { action: "gift-card", code }                       -> balance check for a gift card code
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -27,16 +28,37 @@ Deno.serve(async (req) => {
     const b = await req.json();
     if (b.action === "signup") {
       const email = str(b.email, 160).toLowerCase(), password = typeof b.password === "string" ? b.password : "";
-      const name = str(b.name, 120), phone = str(b.phone, 40);
+      const name = str(b.name, 120), phone = str(b.phone, 40).replace(/[^\d+ ]/g, "");
+      const entity = b.entity === "corporate" ? "corporate" : "individual";
+      const company = entity === "corporate" ? str(b.company, 120) : "";
+      const department = entity === "corporate" ? str(b.department, 80) : "";
+      const role = entity === "corporate" ? str(b.role, 80) : "";
+      if (entity === "corporate" && (!company || !role)) return json({ error: "Please add your company name and your role." }, 400, h);
       if (name.length < 2) return json({ error: "Please enter your name." }, 400, h);
       if (!isEmail(email)) return json({ error: "Please enter a valid email address." }, 400, h);
       if (password.length < 8 || password.length > 72) return json({ error: "Choose a password of at least 8 characters." }, 400, h);
-      const { error } = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name, phone } });
+      const { error } = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name, phone, entity, company, department, role } });
       if (error) {
         if (/already|registered|exists/i.test(error.message)) return json({ error: "An account with this email already exists. Please sign in." }, 409, h);
         throw error;
       }
-      if (b.marketing === true) await db.rpc("marketing_subscribe", { p_email: email, p_source: "signup", p_first_name: name.split(" ")[0] || null }); // only when the person ticked the box
+      if (b.marketing === true) {
+        // Only when the person ticked the box.
+        await db.rpc("marketing_subscribe", { p_email: email, p_source: "signup", p_first_name: name.split(" ")[0] || null });
+        // Best effort: last name, company and an app + personal/corporate tag, so campaigns can address them properly.
+        try {
+          const { data: c } = await db.from("marketing_contacts").select("id,last_name,company,tags").eq("email", email).maybeSingle();
+          if (c) {
+            const tags = Array.from(new Set([...(c.tags ?? []), "app", entity]));
+            await db.from("marketing_contacts").update({
+              last_name: c.last_name || str(b.lastName, 80) || null,
+              company: c.company || company || null,
+              tags,
+              updated_at: new Date().toISOString(),
+            }).eq("id", c.id);
+          }
+        } catch (e) { console.error("contact details", e); }
+      }
       return json({ ok: true }, 200, h);
     }
     if (b.action === "subscribe") {

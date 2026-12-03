@@ -95,4 +95,9 @@ export interface AccountUser {
   name: string;
   email: string;
   phone: string;
+  /** Personal or corporate account (asked at sign-up in the app). */
+  entity?: "individual" | "corporate";
+  company?: string;
+  department?: string;
+  role?: string;
 }
