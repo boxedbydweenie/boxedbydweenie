@@ -189,6 +189,8 @@ export function LookCountdown({ name, items, people }: LookProps) {
 
       {hero ? <Hero item={hero} /> : <FirstDate />}
 
+      {items.length > 0 && <PlanCard items={items} />}
+
       {rest.length > 0 && <ComingUp items={rest} people={people} />}
 
       {people.length > 0 && <PeopleRow people={people} items={items} />}
@@ -1112,5 +1114,49 @@ function FirstDate() {
         Or browse the calendar
       </Link>
     </section>
+  );
+}
+
+/* ---------- Link to "My gifting plan": every date in one view ---------- */
+function PlanCard({ items }: { items: UpcomingItem[] }) {
+  const plans = usePlans();
+  const mine = items.filter((i) => i.kind === "person");
+  // Same rule as the plan page: a booked gift, "message only" or "no gift this time" all count as decided.
+  const todo = mine.filter((i) => !i.sorted && !(i.personId && plans[planKey(i.personId, i.date)])).length;
+  return (
+    <Link
+      to="/app/plan"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 14,
+        marginTop: 22,
+        padding: "14px 16px",
+        borderRadius: 20,
+        background: C.plum,
+        color: "#FFFFFF",
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{ width: 42, height: 42, borderRadius: 12, background: "rgba(255,255,255,.1)", display: "flex", alignItems: "center", justifyContent: "center", color: C.gold, flexShrink: 0 }}
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+          <path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M7.5 17h6" />
+        </svg>
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <strong style={{ display: "block", fontSize: 15 }}>My gifting plan</strong>
+        <span style={{ fontSize: 12.5, color: "rgba(255,255,255,.78)" }}>
+          {mine.length
+            ? `${mine.length} ${mine.length === 1 ? "date" : "dates"} ahead${todo ? ` · ${todo} need a gift` : " · all sorted"}`
+            : "Every celebration, month by month"}
+        </span>
+      </span>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke={C.gold} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m9 6 6 6-6 6" />
+      </svg>
+    </Link>
   );
 }

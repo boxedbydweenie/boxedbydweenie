@@ -23,6 +23,7 @@ function AppSignIn() {
   const [err, setErr] = useState("");
   const [show, setShow] = useState(false);
   const [pw, setPw] = useState("");
+  const [entity, setEntity] = useState<"individual" | "corporate">("individual");
 
   // Already signed in (and not in the middle of signing up): go straight to the calendar.
   // Only while this screen is really showing: after sign-up the app moves on to the
@@ -53,6 +54,11 @@ function AppSignIn() {
     setErr("");
     if (mode === "up" && pw.length < 8)
       return setErr("Choose a password of at least 8 characters.");
+    const phone = v("phone").replace(/[^\d+]/g, "");
+    if (mode === "up" && phone && (phone.replace(/\D/g, "").length < 10 || phone.replace(/\D/g, "").length > 15))
+      return setErr("Check your phone number, or leave it empty.");
+    if (mode === "up" && entity === "corporate" && (!v("company") || !v("role")))
+      return setErr("Add your company name and your role.");
     setBusy(true);
     try {
       if (mode === "up") {
@@ -61,9 +67,13 @@ function AppSignIn() {
           firstName: v("name"),
           lastName: v("lastName"),
           email: v("email"),
-          phone: "",
+          phone,
           password: pw,
           marketing: f.get("marketing") === "on",
+          entity,
+          ...(entity === "corporate"
+            ? { company: v("company"), role: v("role"), department: v("department") }
+            : {}),
         });
         void navigate({ to: "/app/welcome", search: { step: "verify" }, replace: true });
       } else {
@@ -88,6 +98,7 @@ function AppSignIn() {
         padding: "calc(env(safe-area-inset-top,0px) + 28px) 22px 28px",
       }}
     >
+      <style>{SU_CSS}</style>
       {mode === "up" ? (
         <StepHeader step={1} onBack={() => void navigate({ to: "/app" })} />
       ) : (
@@ -166,6 +177,39 @@ function AppSignIn() {
             />
           </div>
         )}
+        {mode === "up" && (
+          <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
+            <legend style={lab}>I&rsquo;m gifting for</legend>
+            <div role="radiogroup" className="su-seg">
+              {(
+                [
+                  ["individual", "Myself", "Family & friends"],
+                  ["corporate", "My company", "Staff, clients & partners"],
+                ] as const
+              ).map(([id, title, sub]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={entity === id}
+                  onClick={() => setEntity(id)}
+                >
+                  <strong>{title}</strong>
+                  <span>{sub}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        {mode === "up" && entity === "corporate" && (
+          <div className="su-corp">
+            <Field id="su-company" name="company" label="Company name" autoComplete="organization" required />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <Field id="su-role" name="role" label="Your role" autoComplete="organization-title" placeholder="e.g. HR Manager" required />
+              <Field id="su-dept" name="department" label="Department" placeholder="Optional" />
+            </div>
+          </div>
+        )}
         <Field
           id="su-email"
           name="email"
@@ -174,6 +218,25 @@ function AppSignIn() {
           autoComplete="email"
           required
         />
+        {mode === "up" && (
+          <div>
+            <label htmlFor="su-phone" style={lab}>
+              Phone number <span style={{ fontWeight: 400, color: C.muted }}>(optional)</span>
+            </label>
+            <input
+              id="su-phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="0803 123 4567"
+              style={inp}
+            />
+            <div style={{ fontSize: 12, color: C.muted, marginTop: 6 }}>
+              A backup way to reach you, so no big date slips by.
+            </div>
+          </div>
+        )}
         <div>
           <label htmlFor="su-pass" style={lab}>
             Password
@@ -340,3 +403,17 @@ const inp = {
   font: "400 15px 'Parkinsans','Segoe UI',system-ui,sans-serif",
   color: C.nero,
 } as const;
+
+const SU_CSS = `
+.su-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.su-seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:64px;padding:10px 12px;border-radius:14px;border:1.5px solid ${C.line};background:#FFFFFF;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.su-seg button strong{font-size:15px;color:${C.nero}}
+.su-seg button span{font-size:12px;color:${C.muted};line-height:1.3}
+.su-seg button[aria-checked=true]{border-color:${C.plum};background:${C.plum}}
+.su-seg button[aria-checked=true] strong{color:#FFFFFF}
+.su-seg button[aria-checked=true] span{color:rgba(255,255,255,.78)}
+.su-seg button:focus-visible{outline:2px solid ${C.nero};outline-offset:3px}
+.su-corp{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:16px;background:#F7F1E4;animation:su-in .22s ease}
+@keyframes su-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.su-corp{animation:none}}
+`;
