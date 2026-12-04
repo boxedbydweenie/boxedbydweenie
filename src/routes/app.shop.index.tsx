@@ -515,6 +515,7 @@ const SHOP_CSS = `
 .bbd-shop .s-trust strong{font-size:13px;color:${C.plum}}
 .bbd-shop .s-trust span span{font-size:11px;color:${C.muted}}
 
+.bbd-shop .a-hscroll{scroll-padding-left:16px}
 .bbd-shop .s-occ{gap:14px}
 .bbd-shop .s-occ button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;cursor:pointer;flex-shrink:0;width:78px;font:inherit;color:${C.nero}}
 .bbd-shop .s-occ-pic{width:74px;height:74px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(41,40,40,.06)}
