@@ -16,6 +16,7 @@ import {
   occasionTitle,
   shortDate,
 } from "@/components/app/kit";
+import { useTrackOnce } from "@/lib/appAnalytics";
 
 export const Route = createFileRoute("/app/vouchers")({
   validateSearch: z.object({ for: z.string().optional().catch(undefined) }),
@@ -59,6 +60,7 @@ const short = (n: number) => (n >= 1000 ? `₦${n / 1000}k` : formatNaira(n));
 function AppVouchers() {
   const people = usePeople();
   const { for: forId } = Route.useSearch();
+  useTrackOnce("voucher_start", { for_person: Boolean(forId) });
   const navigate = useNavigate();
   const today = todayIso();
 

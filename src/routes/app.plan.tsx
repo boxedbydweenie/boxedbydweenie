@@ -8,6 +8,7 @@ import { formatNaira } from "@/lib/format";
 import { planKey, usePlans } from "@/components/app/plans";
 import { C, PAGE_BG, followed, shortDate, upcomingItems, type UpcomingItem } from "@/components/app/kit";
 import type { OccasionInstance, Person, PersonalDateType, ScheduledGift } from "@/types/calendar";
+import { useTrackOnce } from "@/lib/appAnalytics";
 
 export const Route = createFileRoute("/app/plan")({
   component: GiftingPlan,
@@ -69,6 +70,7 @@ function giftFor(item: UpcomingItem, person: Person | undefined, scheduled: Sche
 
 function GiftingPlan() {
   const today = todayIso();
+  useTrackOnce("plan_viewed");
   const people = usePeople();
   const scheduled = useScheduledGifts();
   const moments = useMoments();

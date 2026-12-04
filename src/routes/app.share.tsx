@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useUser } from "@/hooks/use-shop";
 import { SHARE_BASE, myInviteCode } from "@/services/sharedDates";
 import { C, TopBar, goBack } from "@/components/app/kit";
+import { track } from "@/lib/appAnalytics";
 
 export const Route = createFileRoute("/app/share")({
   component: AppShare,
@@ -54,6 +55,7 @@ function AppShare() {
   const copy = async (text: string, what: string) => {
     try {
       await navigator.clipboard.writeText(text);
+      track("invite_shared", { via: "copy" });
       toast.success(`${what} copied`);
     } catch {
       toast("Press and hold the link to copy it.");
@@ -196,6 +198,7 @@ function AppShare() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10 }}>
           <a
             href={link ? `https://wa.me/?text=${enc}` : undefined}
+            onClick={() => track("invite_shared", { via: "whatsapp" })}
             target="_blank"
             rel="noreferrer"
             className="a-abtn a-lg"
@@ -209,6 +212,7 @@ function AppShare() {
                 ? `mailto:?subject=${encodeURIComponent("Add your special days")}&body=${enc}`
                 : undefined
             }
+            onClick={() => track("invite_shared", { via: "email" })}
             className="a-abtn a-lg a-line"
           >
             Email

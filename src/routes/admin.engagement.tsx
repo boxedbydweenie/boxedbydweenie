@@ -28,7 +28,7 @@ function Engagement() {
     <div className="grid gap-4 md:grid-cols-2">
       <Shortcut to="/admin/secret-santa" icon={PartyPopper} title="Secret Santa" desc="Every exchange, its organiser, dates and progress." />
       <Shortcut to="/admin/gift-cards" icon={Gift} title="Gift cards" desc="Cards sold, send dates and balances." />
-      <Shortcut to="/admin/soon/gift-calendar" icon={CalendarHeart} title="Gift Calendar" desc="Reminder emails and WhatsApp." soon />
+      <Shortcut to="/admin/gift-calendar" icon={CalendarHeart} title="Gift Calendar" desc="App sign-ups, saved dates, the gifting funnel and revenue." />
       <Shortcut to="/admin/soon/accounts" icon={UserCircle} title="Customer accounts" desc="Sign-ins and saved details." soon />
     </div>
   </div>;

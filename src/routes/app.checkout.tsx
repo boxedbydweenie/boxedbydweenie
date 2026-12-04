@@ -9,6 +9,7 @@ import { callAccount } from "@/lib/api";
 import { STATES, deliveryFeeFor } from "@/config/delivery";
 import { formatNaira } from "@/lib/format";
 import { APP_PAY_KEY, C, TopBar, goBack } from "@/components/app/kit";
+import { track } from "@/lib/appAnalytics";
 
 export const Route = createFileRoute("/app/checkout")({
   /** From a gift flow: `to` = a saved address to fill in, `name` = who the gift is for. */
@@ -119,6 +120,7 @@ function AppCheckout() {
       return setError("Please complete every field marked as needed.");
     setError("");
     setBusy(true);
+    track("checkout_start", { items: items.length });
     try {
       if (marketing)
         await callAccount({

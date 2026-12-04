@@ -22,6 +22,7 @@ import {
   longDate,
   occasionTitle,
 } from "./kit";
+import { track } from "@/lib/appAnalytics";
 
 /**
  * 1.5 Add a person and their dates, in two short screens.
@@ -263,6 +264,7 @@ export function PersonForm({
           reminder,
           dates: list.map(({ id: _i, ...x }) => x),
         });
+        track("person_added", { relationship: relationship || "not_set", dates: list.length, photo: Boolean(photo), budget: Boolean(notes?.budget) });
         onSaved(p);
       }
     } catch {

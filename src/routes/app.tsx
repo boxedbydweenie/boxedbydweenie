@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, useMatches } from "@tanstack/react-router";
+import { identifyAppUser, loadAppAnalytics, pauseAppAnalytics, resumeAppAnalytics, track } from "@/lib/appAnalytics";
 import { useCart, useUser } from "@/hooks/use-shop";
 import { cartCount } from "@/services/cart";
 import { PullToRefresh } from "@/components/app/PullToRefresh";
@@ -98,6 +99,28 @@ function AppLayout() {
     if (!("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("/app-sw.js", { scope: "/app" }).catch(() => {});
   }, []);
+
+  // Analytics (app only): GTM + Clarity on the live site, our own events for the admin Gift Calendar page.
+  const screenId = useMatches({ select: (m) => m[m.length - 1]?.routeId ?? "" });
+  useEffect(() => {
+    loadAppAnalytics();
+    resumeAppAnalytics();
+    try {
+      if (!sessionStorage.getItem("bbd-app-open")) {
+        sessionStorage.setItem("bbd-app-open", "1");
+        track("app_open");
+      }
+    } catch {
+      track("app_open");
+    }
+    return () => pauseAppAnalytics();
+  }, []);
+  useEffect(() => {
+    track("page_view", undefined, String(screenId).replace(/\/$/, "") || path);
+  }, [path, screenId]);
+  useEffect(() => {
+    identifyAppUser(user ? { entity: (user as { entity?: string }).entity } : null);
+  }, [user]);
 
   const entered = useEntered();
   const signedOutSplash = path === "/app" && (!user || !entered);

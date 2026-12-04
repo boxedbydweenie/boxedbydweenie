@@ -57,6 +57,7 @@ export async function startCheckout(input: CheckoutInput & { giftCardCode?: stri
   const r = await callShop<{ order: ServerOrder; authorizationUrl: string | null; reference: string }>("create-order", {
     items: input.items.map((i) => ({ productId: i.kind === "gift-card" ? "prd-gift-card" : i.productId, quantity: i.quantity, packaging: i.packaging, note: i.note, handwritten: i.handwritten, price: i.price, giftCard: i.giftCard ? { amount: i.price, toName: i.giftCard.recipientName, toEmail: i.giftCard.recipientContact, message: i.giftCard.message, design: i.giftCard.design, sendOn: i.giftCard.sendOn ?? "" } : undefined })),
     sendTo: input.sendTo, recipient: input.recipient, customer: input.customer, promoCode: input.promoCode, giftCardCode: input.giftCardCode ?? "",
+    source: typeof window !== "undefined" && window.location.pathname.startsWith("/app") ? "app" : "website",
   });
   const local: Order = {
     id: r.order.ref, createdAt: r.order.createdAt, items: input.items, sendTo: input.sendTo, payment: "card",
