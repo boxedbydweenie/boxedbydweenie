@@ -237,7 +237,7 @@ function Hero({ item }: { item: UpcomingItem }) {
         {today ? "Today" : "Next up"}
       </div>
       <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
-        <CountdownRing days={item.days} />
+        <CountdownRing days={item.days} date={item.date} />
       </div>
       <h2
         id="next-up"
@@ -361,11 +361,32 @@ const softLink: CSSProperties = {
   textUnderlineOffset: 3,
 };
 
+/** Time left until 00:00 Lagos time on the day (YYYY-MM-DD), ticking every second. Null once the day has begun. */
+function useTimeLeft(date: string) {
+  const target = Date.parse(`${date.slice(0, 10)}T00:00:00+01:00`);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const ms = target - now;
+  if (!Number.isFinite(target) || ms <= 0) return null;
+  const s = Math.floor(ms / 1000);
+  return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
+}
+
+const two = (n: number) => String(n).padStart(2, "0");
+
 /**
  * The countdown: the gold ring sweeps round and the number ticks down to the real count
- * each time Home opens. Reduced-motion settings get the final state straight away.
+ * each time Home opens, then a live hours : minutes : seconds clock runs underneath.
+ * Under a day to go, the big number becomes hours. Reduced-motion settings get the final state straight away.
  */
-function CountdownRing({ days }: { days: number }) {
+function CountdownRing({ days: calDays, date }: { days: number; date: string }) {
+  const left = useTimeLeft(date);
+  const underADay = calDays > 0 && left !== null && left.d === 0;
+  const underAnHour = underADay && left.h === 0;
+  const days = calDays === 0 || !left ? calDays : underAnHour ? left.m : underADay ? left.h : left.d;
   const size = 184;
   const stroke = 6;
   const r = size / 2 - stroke;
@@ -401,7 +422,11 @@ function CountdownRing({ days }: { days: number }) {
     return () => cancelAnimationFrame(raf);
   }, [days, start, target]);
 
-  const label = days === 0 ? "It's today" : `${days} ${days === 1 ? "day" : "days"} to go`;
+  const label = calDays === 0 ? "It's today" : left ? `${left.d} days, ${left.h} hours, ${left.m} minutes to go` : `${days} days to go`;
+  const unit = underAnHour ? (days === 1 ? "MINUTE TO GO" : "MINUTES TO GO") : underADay ? (days === 1 ? "HOUR TO GO" : "HOURS TO GO") : days === 1 ? "DAY TO GO" : "DAYS TO GO";
+  const clock = left && calDays > 0
+    ? underAnHour ? [[left.s, "SEC"]] : underADay ? [[left.m, "MIN"], [left.s, "SEC"]] : [[left.h, "HRS"], [left.m, "MIN"], [left.s, "SEC"]]
+    : null;
   return (
     <div role="img" aria-label={label} style={{ position: "relative", width: size, height: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
@@ -444,7 +469,7 @@ function CountdownRing({ days }: { days: number }) {
           transition: "box-shadow .5s ease",
         }}
       >
-        {days === 0 ? (
+        {calDays === 0 ? (
           <span className="a-name" style={{ fontSize: 46, color: C.gold, lineHeight: 1 }}>
             Today
           </span>
@@ -452,7 +477,7 @@ function CountdownRing({ days }: { days: number }) {
           <span
             className="a-dsp"
             style={{
-              fontSize: shown > 99 ? 56 : 78,
+              fontSize: shown > 99 ? 52 : clock ? 64 : 78,
               lineHeight: 0.9,
               color: C.gold,
               fontVariantNumeric: "tabular-nums",
@@ -463,9 +488,35 @@ function CountdownRing({ days }: { days: number }) {
             {shown}
           </span>
         )}
-        <span style={{ fontSize: 11, letterSpacing: ".26em", color: "#F4EFE5", marginTop: 8, fontWeight: 600 }}>
-          {days === 0 ? "CELEBRATE" : days === 1 ? "DAY TO GO" : "DAYS TO GO"}
+        <span style={{ fontSize: 10, letterSpacing: ".24em", color: "#F4EFE5", marginTop: 6, fontWeight: 600 }}>
+          {calDays === 0 ? "CELEBRATE" : unit}
         </span>
+        {clock && (
+          <span
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 4,
+              marginTop: 10,
+              paddingTop: 9,
+              borderTop: "1px solid rgba(231,185,59,.35)",
+              opacity: settled ? 1 : 0,
+              transition: "opacity .4s ease",
+            }}
+          >
+            {clock.map(([n, u], i) => (
+              <span key={u} style={{ display: "flex", alignItems: "flex-start", gap: 4 }}>
+                {i > 0 && <span style={{ color: "rgba(244,239,229,.45)", fontSize: 15, lineHeight: "18px" }}>:</span>}
+                <span style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 24 }}>
+                  <span style={{ fontSize: 16, lineHeight: "18px", color: "#F4EFE5", fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>
+                    {two(n as number)}
+                  </span>
+                  <span style={{ fontSize: 7.5, letterSpacing: ".16em", color: C.gold, marginTop: 2 }}>{u}</span>
+                </span>
+              </span>
+            ))}
+          </span>
+        )}
       </div>
     </div>
   );
