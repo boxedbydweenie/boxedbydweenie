@@ -35,22 +35,23 @@ export const PERSON_ORDER_LEAD_DAYS = 4;
 
 export const APP_CSS = `
 html:has(.bbd-app),body:has(.bbd-app){background:${PAGE_BG};overscroll-behavior-y:none}
-.bbd-app{font-family:'Parkinsans','Segoe UI',system-ui,sans-serif;color:${C.nero};background:${PAGE_BG};min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+.bbd-app{font-family:'Parkinsans','Segoe UI',system-ui,sans-serif;font-weight:350;color:${C.nero};background:${PAGE_BG};min-height:100dvh;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 .bbd-app a{color:inherit;text-decoration:none}
 .bbd-app a:focus-visible,.bbd-app button:focus-visible,.bbd-app [tabindex]:focus-visible{outline:2px solid ${C.nero};outline-offset:3px}
 .bbd-app input:not(.a-big),.bbd-app textarea:not(.a-big),.bbd-app select{font-size:16px!important}
 .a-dsp{font-family:'EB Garamond',Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;margin:0}
-.a-name{font-family:'EB Garamond',Georgia,'Times New Roman',serif;font-style:italic;font-weight:600;letter-spacing:.005em;line-height:1.05}
+.a-name{font-family:'EB Garamond',Georgia,'Times New Roman',serif;font-style:normal;font-weight:500;letter-spacing:.005em;line-height:1.05}
 .a-scr{font-family:'Pinyon Script','Snell Roundhand','Apple Chancery',cursive;font-weight:400;letter-spacing:0;line-height:.9}
-.a-eye{font-size:12px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:${C.goldText}}
-.a-abtn{display:flex;align-items:center;justify-content:center;gap:.6em;min-height:48px;padding:0 1.2em;border-radius:8px;font:600 14px 'Parkinsans','Segoe UI',system-ui,sans-serif;border:1.5px solid transparent;box-sizing:border-box;cursor:pointer;transition:transform .2s ease,opacity .2s ease;white-space:nowrap;-webkit-user-select:none;user-select:none}
+.a-eye{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:${C.goldText}}
+.a-abtn{display:flex;align-items:center;justify-content:center;gap:.6em;min-height:48px;padding:0 1.2em;border-radius:8px;font:500 14px 'Parkinsans','Segoe UI',system-ui,sans-serif;border:1.5px solid transparent;box-sizing:border-box;cursor:pointer;transition:transform .2s ease,opacity .2s ease;white-space:nowrap;-webkit-user-select:none;user-select:none}
 .a-abtn:active{transform:scale(.98)}
 .a-abtn.a-lg{min-height:52px;font-size:15px;padding:0 1.6em}
 .a-abtn.a-gold{background:${C.gold};color:${C.nero}}
 .a-abtn.a-ink{background:${C.nero};color:#FFFFFF}
 .a-abtn.a-line{border-color:${C.nero};color:${C.nero};background:transparent}
 .a-abtn.a-white-line{border-color:#FFFFFF;color:#FFFFFF;background:transparent}
-.a-pill{display:inline-flex;align-items:center;min-height:26px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;color:${C.nero};white-space:nowrap}
+.a-pill{display:inline-flex;align-items:center;min-height:26px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:500;letter-spacing:.04em;color:${C.nero};white-space:nowrap}
+.bbd-app [style*="font-weight: 600"],.bbd-app [style*="font-weight: 700"],.bbd-app strong:not([style*="font-weight"]),.bbd-app b{font-weight:500!important}
 .a-ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .a-pat-green{background:${C.forest} url("/brand/pattern-green.svg");background-size:380px}
 .a-pat-navy{background:${C.navy} url("/brand/pattern-navy.svg") center/cover}

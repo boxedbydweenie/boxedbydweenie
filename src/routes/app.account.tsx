@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useMe, useMoments, usePeople, useScheduledGifts } from "@/hooks/use-calendar";
@@ -11,6 +11,7 @@ import { callAccount } from "@/lib/api";
 import { formatNaira } from "@/lib/format";
 import { useSyncExternalStore } from "react";
 import { BackButton, C, defaultLeadStore, downloadAllDates } from "@/components/app/kit";
+import { disablePush, enablePush, pushStatus, sendTestReminder } from "@/services/push";
 
 export const Route = createFileRoute("/app/account")({
   component: AppAccount,
@@ -42,6 +43,11 @@ function AppAccount() {
   const [code, setCode] = useState("");
   const [balance, setBalance] = useState<{ ok: boolean; text: string } | null>(null);
   const [checking, setChecking] = useState(false);
+  const [phone, setPhone] = useState<"on" | "off" | "blocked" | "unsupported" | "busy">("off");
+  const [testing, setTesting] = useState(false);
+  useEffect(() => {
+    void pushStatus().then(setPhone);
+  }, []);
 
   if (!user) return null;
   const initials = user.name
@@ -63,6 +69,45 @@ function AppAccount() {
       await updatePerson({ ...p, reminder: { ...p.reminder, channels } });
     }
     toast.success(next ? "Email reminders are on" : "Email reminders are off");
+  };
+
+  const togglePhone = async () => {
+    if (phone === "unsupported") {
+      toast("On iPhone, add the app to your Home Screen first", {
+        description: "Tap Share, then Add to Home Screen. Open it from there and switch this on.",
+      });
+      return;
+    }
+    if (phone === "blocked") {
+      toast("Notifications are blocked for this site", {
+        description: "Allow them in your browser or phone settings, then come back and switch this on.",
+      });
+      return;
+    }
+    const wasOn = phone === "on";
+    setPhone("busy");
+    if (wasOn) {
+      const ok = await disablePush();
+      setPhone(ok ? "off" : "on");
+      toast.success(ok ? "Phone reminders are off on this phone" : "We couldn't switch them off. Please try again.");
+      return;
+    }
+    const r = await enablePush();
+    setPhone(await pushStatus());
+    if (r === "granted") toast.success("Phone reminders are on");
+    else if (r === "error") toast.error("We couldn't switch reminders on. Please try again in a moment.");
+  };
+
+  const test = async () => {
+    setTesting(true);
+    const r = await sendTestReminder();
+    setTesting(false);
+    if (r.error) return void toast.error(r.error);
+    const parts = [r.email && `an email to ${r.email}`, r.devices > 0 && (r.devices === 1 ? "a notification to your phone" : `a notification to ${r.devices} phones`)].filter(Boolean);
+    if (!parts.length) return void toast.error("We couldn't send a test just now. Please try again.");
+    toast.success(`Sent ${parts.join(" and ")}`, {
+      description: r.devices === 0 ? "Switch on phone reminders above to get them on this phone too." : "It should arrive within a minute.",
+    });
   };
 
   const check = async () => {
@@ -274,9 +319,18 @@ function AppAccount() {
         </Row>
         <Row>
           <span style={{ flex: 1 }}>
-            App notifications <Soon />
+            Phone notifications
+            {phone !== "on" && phone !== "busy" && (
+              <span style={{ display: "block", fontSize: 12, color: C.muted, marginTop: 2 }}>
+                {phone === "unsupported"
+                  ? "On iPhone, add the app to your Home Screen first"
+                  : phone === "blocked"
+                    ? "Blocked in your settings"
+                    : "On this phone, also on the day itself"}
+              </span>
+            )}
           </span>
-          <Switch on={false} label="App notifications, coming soon" disabled />
+          <Switch on={phone === "on"} label="Phone notifications" onClick={() => void togglePhone()} disabled={phone === "busy"} />
         </Row>
         <Row>
           <span style={{ flex: 1 }}>
@@ -308,6 +362,11 @@ function AppAccount() {
               </option>
             ))}
           </select>
+        </Row>
+        <Row as="button" type="button" onClick={() => void test()} disabled={testing}>
+          <span style={{ flex: 1, textAlign: "left", fontWeight: 600, color: C.plum }}>
+            {testing ? "Sending…" : "Send me a test reminder"}
+          </span>
         </Row>
       </div>
 
