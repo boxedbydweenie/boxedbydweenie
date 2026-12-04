@@ -29,6 +29,7 @@ import { Route as AdminAudienceRouteImport } from './routes/admin.audience'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
 import { Route as AdminEmailLogRouteImport } from './routes/admin.email-log'
 import { Route as AdminEngagementRouteImport } from './routes/admin.engagement'
+import { Route as AdminGiftCalendarRouteImport } from './routes/admin.gift-calendar'
 import { Route as AdminGiftCardsRouteImport } from './routes/admin.gift-cards'
 import { Route as AdminImagesRouteImport } from './routes/admin.images'
 import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
@@ -182,6 +183,11 @@ const AdminEmailLogRoute = AdminEmailLogRouteImport.update({
 const AdminEngagementRoute = AdminEngagementRouteImport.update({
   id: '/engagement',
   path: '/engagement',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGiftCalendarRoute = AdminGiftCalendarRouteImport.update({
+  id: '/gift-calendar',
+  path: '/gift-calendar',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminGiftCardsRoute = AdminGiftCardsRouteImport.update({
@@ -475,6 +481,7 @@ export interface FileRoutesByFullPath {
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/email-log': typeof AdminEmailLogRoute
   '/admin/engagement': typeof AdminEngagementRoute
+  '/admin/gift-calendar': typeof AdminGiftCalendarRoute
   '/admin/gift-cards': typeof AdminGiftCardsRoute
   '/admin/images': typeof AdminImagesRoute
   '/admin/leads': typeof AdminLeadsRoute
@@ -549,6 +556,7 @@ export interface FileRoutesByTo {
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/email-log': typeof AdminEmailLogRoute
   '/admin/engagement': typeof AdminEngagementRoute
+  '/admin/gift-calendar': typeof AdminGiftCalendarRoute
   '/admin/gift-cards': typeof AdminGiftCardsRoute
   '/admin/images': typeof AdminImagesRoute
   '/admin/leads': typeof AdminLeadsRoute
@@ -626,6 +634,7 @@ export interface FileRoutesById {
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/email-log': typeof AdminEmailLogRoute
   '/admin/engagement': typeof AdminEngagementRoute
+  '/admin/gift-calendar': typeof AdminGiftCalendarRoute
   '/admin/gift-cards': typeof AdminGiftCardsRoute
   '/admin/images': typeof AdminImagesRoute
   '/admin/leads': typeof AdminLeadsRoute
@@ -704,6 +713,7 @@ export interface FileRouteTypes {
     | '/admin/customers'
     | '/admin/email-log'
     | '/admin/engagement'
+    | '/admin/gift-calendar'
     | '/admin/gift-cards'
     | '/admin/images'
     | '/admin/leads'
@@ -778,6 +788,7 @@ export interface FileRouteTypes {
     | '/admin/customers'
     | '/admin/email-log'
     | '/admin/engagement'
+    | '/admin/gift-calendar'
     | '/admin/gift-cards'
     | '/admin/images'
     | '/admin/leads'
@@ -854,6 +865,7 @@ export interface FileRouteTypes {
     | '/admin/customers'
     | '/admin/email-log'
     | '/admin/engagement'
+    | '/admin/gift-calendar'
     | '/admin/gift-cards'
     | '/admin/images'
     | '/admin/leads'
@@ -1086,6 +1098,13 @@ declare module '@tanstack/react-router' {
       path: '/engagement'
       fullPath: '/admin/engagement'
       preLoaderRoute: typeof AdminEngagementRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/gift-calendar': {
+      id: '/admin/gift-calendar'
+      path: '/gift-calendar'
+      fullPath: '/admin/gift-calendar'
+      preLoaderRoute: typeof AdminGiftCalendarRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/gift-cards': {
@@ -1474,6 +1493,7 @@ interface AdminRouteChildren {
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminEmailLogRoute: typeof AdminEmailLogRoute
   AdminEngagementRoute: typeof AdminEngagementRoute
+  AdminGiftCalendarRoute: typeof AdminGiftCalendarRoute
   AdminGiftCardsRoute: typeof AdminGiftCardsRoute
   AdminImagesRoute: typeof AdminImagesRoute
   AdminLeadsRoute: typeof AdminLeadsRoute
@@ -1495,6 +1515,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCustomersRoute: AdminCustomersRoute,
   AdminEmailLogRoute: AdminEmailLogRoute,
   AdminEngagementRoute: AdminEngagementRoute,
+  AdminGiftCalendarRoute: AdminGiftCalendarRoute,
   AdminGiftCardsRoute: AdminGiftCardsRoute,
   AdminImagesRoute: AdminImagesRoute,
   AdminLeadsRoute: AdminLeadsRoute,

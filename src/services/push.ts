@@ -1,5 +1,6 @@
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/api";
 import { customerClient } from "@/lib/supabase";
+import { track } from "@/lib/appAnalytics";
 
 /** Push reminders: the phone subscribes once, and our server sends on the same days as the email reminders. */
 export const pushSupported = () =>
@@ -52,6 +53,7 @@ export async function enablePush(): Promise<"granted" | "denied" | "error"> {
         { onConflict: "endpoint" },
       );
     if (error) return "error";
+    track("push_enabled");
     void reg.showNotification("Reminders are on", {
       body: "We'll nudge you before every birthday and special day.",
       icon: "/app/icon-192.png",

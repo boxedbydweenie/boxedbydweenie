@@ -18,6 +18,7 @@ import {
 } from "@/components/app/kit";
 import { planKey, setPlan, usePlans } from "@/components/app/plans";
 import { CardMaker } from "@/components/app/CardMaker";
+import { track } from "@/lib/appAnalytics";
 
 /**
  * How to mark someone's day: a gift, a message in your own words, or no gift this time.
@@ -295,7 +296,10 @@ function GreetScreen() {
               type="button"
               role="radio"
               aria-checked={on}
-              onClick={() => setMode(o.key)}
+              onClick={() => {
+                setMode(o.key);
+                track("greet_choice", { choice: o.key });
+              }}
               style={{
                 display: "flex",
                 alignItems: "center",

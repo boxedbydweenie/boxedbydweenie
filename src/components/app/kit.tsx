@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode, type SVGProps } from "react";
 import type { OccasionInstance, Person, ScheduledGift } from "@/types/calendar";
 import { addDays, daysUntil, hiddenHolidaysStore, nextOccurrence, todayIso } from "@/services/calendar";
 import { createStore } from "@/lib/store";
+import { track } from "@/lib/appAnalytics";
 
 /**
  * Gift Calendar app kit: the brand styles and shared helpers used by every /app screen.
@@ -671,6 +672,7 @@ if (typeof window !== "undefined") {
 export const canInstall = () => deferredInstall !== null;
 export async function promptInstall() {
   if (!deferredInstall) return false;
+  track("install_prompt");
   await deferredInstall.prompt();
   deferredInstall = null;
   return true;

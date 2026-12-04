@@ -10,6 +10,7 @@ import { addToCart } from "@/services/cart";
 import { GIFT_NOTE_LIMIT } from "@/config/shop";
 import { formatNaira } from "@/lib/format";
 import { BackButton, C, IconCheck, occasionTitle, shortDate } from "@/components/app/kit";
+import { useTrackOnce } from "@/lib/appAnalytics";
 
 export const Route = createFileRoute("/app/send/$personId")({
   validateSearch: z.object({ product: z.string().optional().catch(undefined) }),
@@ -22,6 +23,7 @@ function SendGift() {
   const person = usePeople().find((p) => p.id === personId);
   const user = useUser();
   const recipients = useRecipients();
+  useTrackOnce("gift_flow_start", { from: productParam ? "product" : "person" });
   const navigate = useNavigate();
   const router = useRouter();
   const today = todayIso();

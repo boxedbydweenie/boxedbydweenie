@@ -7,6 +7,7 @@ import { z } from "zod";
 import { useUser } from "@/hooks/use-shop";
 import { signIn, signUp } from "@/services/account";
 import { C, StepHeader } from "@/components/app/kit";
+import { track } from "@/lib/appAnalytics";
 
 export const Route = createFileRoute("/app/signin")({
   validateSearch: z.object({ mode: z.enum(["up", "in"]).optional().catch(undefined) }),
@@ -75,9 +76,11 @@ function AppSignIn() {
             ? { company: v("company"), role: v("role"), department: v("department") }
             : {}),
         });
+        track("signed_up", { entity: entity ?? "not_stated", marketing: f.get("marketing") === "on", phone: Boolean(phone) });
         void navigate({ to: "/app/welcome", search: { step: "verify" }, replace: true });
       } else {
         await signIn(v("email"), pw);
+        track("signed_in");
         void navigate({ to: "/app", replace: true });
       }
     } catch (x) {

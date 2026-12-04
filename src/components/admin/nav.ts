@@ -55,7 +55,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/admin/engagement", label: "Overview", icon: LayoutDashboard, desc: "Everything that brings customers back", exact: true },
       { to: "/admin/secret-santa", label: "Secret Santa", icon: PartyPopper, desc: "Every exchange, its organiser and how it is going" },
-      { to: "/admin/soon/gift-calendar", label: "Gift Calendar", icon: CalendarHeart, desc: "Reminder emails and WhatsApp", soon: true },
+      { to: "/admin/gift-calendar", label: "Gift Calendar", icon: CalendarHeart, desc: "App sign-ups, saved dates, gifting and revenue" },
       { to: "/admin/soon/accounts", label: "Customer accounts", icon: UserCircle, desc: "Sign-ins and saved details", soon: true },
     ],
   },

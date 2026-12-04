@@ -141,7 +141,7 @@ async function createOrder(body: Record<string, any>, origin: string | null) {
   const ref = `BBD-${Date.now().toString(36).toUpperCase()}${crypto.getRandomValues(new Uint8Array(2)).reduce((s, b) => s + b.toString(16).padStart(2, "0"), "").toUpperCase()}`;
   const { data: order, error } = await db.from("orders").insert({
     ref, customer, recipient, send_to: sendTo, items, subtotal, discount, delivery_fee: deliveryFee, total, promo_code: promo, paystack_reference: ref,
-    gift_card_code: giftCode, gift_card_applied: giftApplied, payable, ...(payable === 0 ? { status: "paid", paid_at: new Date().toISOString() } : {}),
+    gift_card_code: giftCode, gift_card_applied: giftApplied, payable, source: body.source === "app" || body.source === "website" ? body.source : null, ...(payable === 0 ? { status: "paid", paid_at: new Date().toISOString() } : {}),
   }).select("*").single();
   if (error) {
     if (giftCode) await releaseOrder({ ref, gift_card_code: giftCode, gift_card_applied: giftApplied });
