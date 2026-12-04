@@ -80,8 +80,6 @@ function tagOf(i: UpcomingItem) {
 function detailOf(i: UpcomingItem) {
   if (i.tbc) return "Date to be confirmed";
   if (i.sorted) return "Gift sorted";
-  if (status(i).label === "Order today") return "Order today";
-  if (i.orderBy && i.orderBy > todayIso()) return `Order by ${shortDate(i.orderBy)}`;
   return relDays(i.days);
 }
 
@@ -189,13 +187,9 @@ export function LookCountdown({ name, items, people }: LookProps) {
 
       {hero ? <Hero item={hero} /> : <FirstDate />}
 
-      {items.length > 0 && <PlanCard items={items} />}
-
       {rest.length > 0 && <ComingUp items={rest} people={people} />}
 
       {people.length > 0 && <PeopleRow people={people} items={items} />}
-
-      <GiftIdeas person={heroPerson} hero={hero} />
 
       <SetupCard />
 
@@ -256,9 +250,6 @@ function Hero({ item }: { item: UpcomingItem }) {
       </h2>
       <p style={{ margin: "8px 0 0", fontSize: 14, color: C.muted }}>
         {longDate(item.date)}
-        {!plan && !item.sorted && !today && s.label === "Order today" ? (
-          <strong style={{ color: C.oxblood, fontWeight: 700 }}> · Order today for delivery</strong>
-        ) : null}
       </p>
 
       <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 12, minHeight: 26, flexWrap: "wrap" }}>
@@ -630,13 +621,7 @@ function PersonRow({ person, list }: { person: Person; list: UpcomingItem[] }) {
         ))}
       </span>
       <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
-        {s.label === "Order today" && !soon.sorted ? (
-          <span className="a-pill" style={{ background: C.oxblood, color: "#FFFFFF", minHeight: 22, fontSize: 11 }}>
-            Order today
-          </span>
-        ) : (
-          <span style={{ fontSize: 12, fontWeight: 600, color: soon.days <= 7 ? C.oxblood : C.muted }}>{relDays(soon.days)}</span>
-        )}
+        <span style={{ fontSize: 12, fontWeight: 600, color: soon.days <= 7 ? C.oxblood : C.muted }}>{relDays(soon.days)}</span>
       </span>
       <IconChevron />
     </Link>
@@ -656,7 +641,7 @@ function EventRow({ i }: { i: UpcomingItem }) {
               {tag}
             </span>
           )}
-          <span style={{ fontSize: 13, color: detailOf(i) === "Order today" ? C.oxblood : C.muted, fontWeight: detailOf(i) === "Order today" ? 600 : 400 }}>
+          <span style={{ fontSize: 13, color: C.muted }}>
             {detailOf(i)}
           </span>
         </span>
