@@ -63,3 +63,54 @@ export async function enablePush(): Promise<"granted" | "denied" | "error"> {
     return "error";
   }
 }
+
+/** Is this phone switched on for reminders? "unsupported" on iPhone until the app is added to the home screen. */
+export async function pushStatus(): Promise<"on" | "off" | "blocked" | "unsupported"> {
+  if (!pushSupported()) return "unsupported";
+  if (Notification.permission === "denied") return "blocked";
+  if (Notification.permission !== "granted") return "off";
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    return (await reg.pushManager.getSubscription()) ? "on" : "off";
+  } catch {
+    return "off";
+  }
+}
+
+/** Stop reminders on this phone only (other phones and email stay as they are). */
+export async function disablePush(): Promise<boolean> {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return true;
+    await customerClient().from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+    await sub.unsubscribe();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+type Reply = { ok?: boolean; error?: string; to?: string; devices?: number };
+
+async function callAsMe(fn: string, body: unknown) {
+  const { data } = await customerClient().auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { ok: false, error: "Please sign in again." } as Reply;
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/${fn}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  return ((await res?.json().catch(() => null)) ?? { ok: false }) as Reply;
+}
+
+/** "Send me a test reminder": one email to the signed-in customer and a notification to each phone they switched on. */
+export async function sendTestReminder() {
+  const [mail, push] = await Promise.all([callAsMe("reminders", { test: true }), callAsMe("push-reminders", { test: true })]);
+  return {
+    email: mail.ok === true ? String(mail.to ?? "") : null,
+    devices: Number(push.devices ?? 0),
+    error: (mail.ok ? null : mail.error) ?? (push.ok || push.devices === 0 ? null : push.error) ?? null,
+  };
+}
