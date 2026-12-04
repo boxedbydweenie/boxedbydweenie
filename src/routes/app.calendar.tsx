@@ -380,7 +380,6 @@ function DayCard({ e, today }: { e: DayEvent; today: string }) {
           </div>
           <div style={{ fontSize: 12, color: C.muted, marginTop: 4 }}>
             {past ? "Passed" : days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`}
-            {!past && e.orderBy && e.orderBy >= today ? ` · order by ${shortDate(e.orderBy)}` : ""}
             {e.tbc ? " · date to be confirmed" : ""}
           </div>
           {e.publicHoliday && (

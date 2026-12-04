@@ -115,9 +115,8 @@ export function MonthGrid({
 }) {
   const keep = keepFor(filter);
   const eventsOn = (iso: string) => (byDate.get(iso) ?? []).filter(keep);
+  // Last-order-day outlines were removed (4 Dec 2026); kept empty so the grid code stays simple.
   const orderDays = new Set<string>();
-  for (const list of byDate.values())
-    for (const e of list) if (keep(e) && e.orderBy && e.orderBy >= today) orderDays.add(e.orderBy);
   const first = new Date(y, m - 1, 1);
   const lead = (first.getDay() + 6) % 7;
   const cells = Array.from({ length: 42 }, (_, i) => isoDate(new Date(y, m - 1, 1 - lead + i)));
@@ -414,19 +413,6 @@ export function MonthGrid({
             }}
           />
           Public holidays
-        </span>
-        <span style={legend}>
-          <i
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: 2,
-              border: `1.5px solid ${C.oxblood}`,
-              boxSizing: "border-box",
-              display: "block",
-            }}
-          />
-          Last order day
         </span>
       </div>
     </div>
