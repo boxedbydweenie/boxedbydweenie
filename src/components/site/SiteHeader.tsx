@@ -25,13 +25,47 @@ function LinkList({ items, to: _t }: { items: readonly (readonly [string, string
   return <ul className="space-y-4">{items.map(([l, to, d]) => <li key={l}><a href={to} className="group/i block text-on-dark transition-colors hover:text-gold"><span className="font-heading text-xl">{l}</span><span className="block text-xs text-on-dark-muted">{d}</span></a></li>)}</ul>;
 }
 
+const quickTiles = [
+  ["Shop gifts", "/shop", "Boxes & hampers", "bg-gold text-nero"],
+  ["Corporate", "/corporate", "Staff & client gifts", "brand-pattern-plum text-on-dark"],
+  ["Gift Dispenser", "/dispenser", "Find it in 60 seconds", "brand-pattern-green text-on-dark"],
+  ["Gift Cards", "/gift-cards", "Let them choose", "bg-ivory text-nero"],
+] as const;
+
+/** One expandable menu section (native details, so it works without JavaScript too). */
+function MenuGroup({ title, items, open = false }: { title: string; items: readonly (readonly [string, string, ...string[]])[]; open?: boolean }) {
+  return <details open={open} className="group/d border-b border-line-dark">
+    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between font-heading text-2xl text-on-dark [&::-webkit-details-marker]:hidden">{title}<span aria-hidden className="text-gold transition-transform duration-300 group-open/d:rotate-45 text-3xl leading-none">+</span></summary>
+    <ul className="pb-4">{items.map(([l, to, d]) => <li key={l}><SheetClose asChild><a href={to} className="flex min-h-11 flex-col justify-center py-1.5 pl-1 text-on-dark/90 hover:text-gold"><span className="text-[15px]">{l}</span>{d && <span className="text-xs text-on-dark-muted">{d}</span>}</a></SheetClose></li>)}</ul>
+  </details>;
+}
+
+/** Phone menu: fills the screen and scrolls, with quick tiles first and folding sections below. */
+function MobileMenu() {
+  const retail = [["Shop all gifts", "/shop", "Every box, hamper and experience"], ["Birthday", "/shop?occasion=birthday"], ["Anniversary", "/shop?occasion=anniversary"], ["Wedding", "/shop?occasion=wedding"], ["Christmas", "/shop?occasion=christmas"], ["For her", "/shop?recipient=her"], ["For him", "/shop?recipient=him"]] as const;
+  return <SheetContent side="right" className="flex h-[100dvh] w-full flex-col gap-0 overflow-y-auto overscroll-contain border-line-dark bg-nero p-0 text-on-dark sm:max-w-md [&>button]:hidden">
+    <SheetTitle className="sr-only">Menu</SheetTitle>
+    <div className="sticky top-0 z-10 flex items-center justify-between bg-nero/95 px-6 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] backdrop-blur"><img src={logo.url} alt="Boxed by Dweenie" className="h-9 w-auto" /><SheetClose asChild><Button variant="ghost" size="icon" className="rounded-full bg-white/10 text-on-dark hover:bg-gold hover:text-nero focus-visible:bg-white/10" aria-label="Close menu"><X /></Button></SheetClose></div>
+    <div className="px-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <div className="grid grid-cols-2 gap-3">{quickTiles.map(([l, to, d, cls]) => <SheetClose asChild key={l}><a href={to} className={`flex min-h-28 flex-col justify-end rounded-2xl p-4 ${cls}`}><span className="font-heading text-xl leading-tight">{l}</span><span className="mt-1 text-xs opacity-75">{d}</span></a></SheetClose>)}</div>
+      <nav className="mt-6" aria-label="Menu">
+        <MenuGroup title="Retail" items={retail} open />
+        <MenuGroup title="Corporate" items={corporateLinks} />
+        <MenuGroup title="More ways to gift" items={moreWays} />
+        <SheetClose asChild><Link to="/about" className="flex min-h-14 items-center border-b border-line-dark font-heading text-2xl text-on-dark hover:text-gold">About us</Link></SheetClose>
+        <SheetClose asChild><Link to="/account" className="flex min-h-14 items-center border-b border-line-dark font-heading text-2xl text-on-dark hover:text-gold">My account</Link></SheetClose>
+      </nav>
+      <div className="mt-8 grid gap-3"><SheetClose asChild><Button asChild className="rounded-full"><Link to="/corporate/quote">Get an instant quote</Link></Button></SheetClose><SheetClose asChild><Button asChild variant="outline" className="rounded-full text-on-dark"><Link to="/dispenser">Gift in 60 seconds</Link></Button></SheetClose></div>
+      <div className="mt-8 text-sm leading-7 text-on-dark-muted"><a href="tel:+2348134907391" className="hover:text-gold">0813 490 7391</a><br /><a href="mailto:hello@boxedbydweenie.com" className="hover:text-gold">hello@boxedbydweenie.com</a></div>
+    </div>
+  </SheetContent>;
+}
+
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
-  const [announcement, setAnnouncement] = useState(true);
   const [compact, setCompact] = useState(false);
   const count = cartCount(useCart());
   useEffect(() => { const onScroll = () => setCompact(window.scrollY > 40); onScroll(); window.addEventListener("scroll", onScroll, { passive: true }); return () => window.removeEventListener("scroll", onScroll); }, []);
   return <>
-    {announcement && <div className="surface-dark relative z-50 border-b border-line-dark px-12 py-2 text-center text-xs text-on-dark-muted"><span>Corporate orders: confirm by 20 November for guaranteed pre-Christmas delivery. </span><Link to="/corporate/quote" className="font-semibold text-gold underline underline-offset-4">Get an instant quote</Link><Button variant="ghost" size="icon" onClick={() => setAnnouncement(false)} aria-label="Dismiss announcement" className="absolute right-0 top-1/2 size-11 min-h-11 -translate-y-1/2 text-on-dark"><X /></Button></div>}
     <header data-overlay={overlay || undefined} className={`sticky top-0 z-40 border-b border-[#E2D9C8] bg-[#F4EFE5]/90 text-nero backdrop-blur-md transition-shadow duration-300 ${compact ? "shadow-[0_10px_30px_-22px_rgba(41,40,40,.6)]" : ""}`}>
       <div className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-all duration-300 ${compact ? "h-14" : "h-20"}`}>
         <Link to="/" aria-label="Boxed by Dweenie home" className="flex min-h-11 items-center"><img src={logos.onLight} alt="Boxed by Dweenie" className={`w-auto transition-all duration-300 ${compact ? "h-9" : "h-[2.875rem]"}`} /></Link>
@@ -59,12 +93,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           <Tooltip><TooltipTrigger asChild><Button asChild variant="ghost" size="icon" className="hidden text-nero hover:text-[#8E6A10] sm:inline-flex"><Link to="/account"><UserRound /><span className="sr-only">Account</span></Link></Button></TooltipTrigger><TooltipContent>Account</TooltipContent></Tooltip>
           <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="relative text-nero hover:text-[#8E6A10]" onClick={() => openCart()}><ShoppingBag /><span className="sr-only">Bag, {count} items</span>{count > 0 && <span aria-hidden className="absolute right-0.5 top-0.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-nero">{count}</span>}</Button></TooltipTrigger><TooltipContent>Bag, {count} items</TooltipContent></Tooltip>
           <Button asChild size="sm" className="ml-2 hidden rounded-full bg-nero px-5 text-white hover:bg-nero/90 xl:inline-flex"><Link to="/corporate/quote">Get a quote</Link></Button>
-          <Sheet><SheetTrigger asChild><Button variant="ghost" size="icon" className="text-nero lg:hidden" aria-label="Open menu"><Menu /></Button></SheetTrigger><SheetContent side="right" className="w-full border-line-dark bg-nero p-7 text-on-dark sm:max-w-full [&>button]:hidden"><SheetTitle className="sr-only">Menu</SheetTitle><div className="flex justify-between"><img src={logo.url} alt="Boxed by Dweenie" className="h-10 w-auto" /><SheetClose asChild><Button variant="ghost" size="icon" className="text-on-dark" aria-label="Close menu"><X /></Button></SheetClose></div><nav className="mt-10 flex flex-col gap-8 overflow-y-auto">
-            <SheetClose asChild><Link to="/about" className="border-b border-line-dark pb-3 font-heading text-2xl text-on-dark hover:text-gold">About</Link></SheetClose>
-            <div><p className="eyebrow text-gold">Corporate</p><ul className="mt-3">{corporateLinks.map(([l, to]) => <li key={l}><SheetClose asChild><a href={to} className="block border-b border-line-dark py-3 font-heading text-xl text-on-dark hover:text-gold">{l}</a></SheetClose></li>)}</ul></div>
-            <div><p className="eyebrow text-gold">Retail</p><ul className="mt-3">{[["Shop all gifts", "/shop"], ["Birthday", "/shop?occasion=birthday"], ["Anniversary", "/shop?occasion=anniversary"], ["Christmas", "/shop?occasion=christmas"]].map(([l, to]) => <li key={l}><SheetClose asChild><a href={to} className="block border-b border-line-dark py-3 font-heading text-xl text-on-dark hover:text-gold">{l}</a></SheetClose></li>)}</ul></div>
-            <div><p className="eyebrow text-gold">More ways to gift</p><ul className="mt-3">{moreWays.map(([l, to]) => <li key={l}><SheetClose asChild><a href={to} className="block border-b border-line-dark py-3 font-heading text-xl text-on-dark hover:text-gold">{l}</a></SheetClose></li>)}</ul></div>
-          </nav><div className="mt-8 grid gap-3"><Button asChild><Link to="/corporate/quote">Get an instant quote</Link></Button><Button asChild variant="outline" className="text-on-dark"><Link to="/dispenser">Gift in 60 seconds</Link></Button></div><div className="mt-10 text-sm text-on-dark-muted"><a href="tel:+2348134907391">0813 490 7391</a><br/><a href="mailto:hello@boxedbydweenie.com">hello@boxedbydweenie.com</a></div></SheetContent></Sheet>
+          <Sheet><SheetTrigger asChild><Button variant="ghost" size="icon" className="text-nero lg:hidden" aria-label="Open menu"><Menu /></Button></SheetTrigger><MobileMenu /></Sheet>
         </div>
       </div>
     </header>
